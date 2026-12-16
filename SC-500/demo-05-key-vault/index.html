@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-500 · Taller de Key Vault</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5fa;color:#142741;font:16px/1.55 system-ui}header{background:#102641;color:white;padding:38px 6%}main,section{max-width:1080px;margin:auto}small,b{color:#08756d;font-weight:700}header small{color:#71e2d1;letter-spacing:2px}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:16px 0}main{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:24px 12px}aside{position:sticky;top:14px;align-self:start}article,aside,details{background:white;border:1px solid #dae3ef;border-radius:16px;padding:20px;margin-bottom:16px;min-width:0}div{min-width:0}button,summary,label{cursor:pointer}button{background:#e7f0f7;color:#123651;border:none;border-radius:8px;font:600 14px system-ui;padding:10px;margin:3px}button:hover,.active{background:#08756d;color:white}nav button{width:100%;margin:3px 0;text-align:left}progress{width:100%;accent-color:#09887e}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#102641;color:#ccf6f2;border-radius:10px;font:14px/1.6 monospace}input{accent-color:#08756d;width:21px;height:21px;vertical-align:middle;margin-right:10px}label{font-weight:700;font-size:19px}article:has(:checked){background:#edfdf7}article{scroll-margin:16px}p{margin:10px 0}summary{font-weight:700}@media(max-width:760px){main{display:block}aside{position:static}}
+</style>
+<header><section><small>SC-500　 /　 CLASE 02　 /　 DEMO 05</small><h1>Protección de Azure Key Vault</h1>¿Cómo puede una aplicación leer un secreto sin guardar una contraseña en el código?<p>Taller · 180 minutos · Diapositivas 1–19</p></section></header>
+<main><aside><b id="score"></b><progress id="bar"></progress><nav></nav><button id="next">Ir al pendiente ↓</button><button id="reset">Reiniciar</button><p id="note">Marcado manual en este navegador. Copiar no ejecuta ni marca el paso.</p></aside><div>
+<details open><summary>Antes de iniciar · entorno necesario</summary><p>Usá PowerShell con Azure CLI y una suscripción de laboratorio en Azure público. Necesitás una Web App Linux Python en ejecución con SSH y un Key Vault dedicado con RBAC, accesible desde ambos equipos. Usá un secreto ficticio existente llamado sc500-demo.</p>
+<p>Tu cuenta necesita leer el secreto, administrar la identidad de la app y asignar roles en el almacén. El rol de la app permite leer todos los secretos de ese almacén. Usá una app sin identidad previa. Conservá la sesión local durante toda la demo.</p></details>
+<div id="cards"></div>
+<a href="https://learn.microsoft.com/azure/app-service/overview-managed-identity">Identidad de App Service</a> · <a href="https://learn.microsoft.com/azure/key-vault/general/rbac-guide">Roles de Key Vault</a></div></main>
+<script>
+const steps=[
+['El problema','1–8','Abrir el caso','Una clave quedó en un archivo .env publicado. Pedí que identifiquen qué se expuso y por qué borrar el archivo no revoca la clave. Acordá rotarla y revisar accesos.'],
+['Fundamentos','9–12','Dibujar el recorrido','Diferenciá secreto, clave y certificado. Dibujá App Service → token de Entra → Key Vault. Preguntá quién puede administrar el recurso y quién puede leer datos.'],
+['Preparación','13 · PowerShell','Confirmar la suscripción','Elegí la suscripción de laboratorio y verificá nombre e ID antes de continuar.',`az login --output none
+$sub = Read-Host 'ID de suscripción'
+az account set --subscription $sub
+if ($LASTEXITCODE) { throw 'Revisar suscripción' }
+az account show --query '{Nombre:name,ID:id}' -o table`],
+['Preparación','13 · PowerShell','Revisar los recursos','Comprobá que la aplicación sea la correcta, que RBAC esté habilitado y que no exista una identidad de sistema. Si falla cualquier paso, detenete.',`$rg = Read-Host 'Grupo de la Web App'
+$app = Read-Host 'Web App'
+$kv = Read-Host 'Key Vault'
+$v = az keyvault show -n $kv -o json | ConvertFrom-Json
+if (!$v.id -or !$v.properties.enableRbacAuthorization) { throw 'Revisar almacén y RBAC' }
+$web = az webapp show -g $rg -n $app -o json | ConvertFrom-Json
+if (!$web.id -or $web.identity.principalId -or $web.state -ne 'Running') { throw 'Usar app de laboratorio activa sin identidad de sistema' }
+$web.id
+$v.id`],
+['Preparación','13 · PowerShell','Probar como usuario','Esperá la URL con la versión del secreto. Esta prueba usa la cuenta de Azure CLI. Solo se imprime el identificador.',`az keyvault secret show --vault-name $kv -n sc500-demo --query id -o tsv`],
+['Identidad y RBAC','13 · PowerShell','Activar la identidad','Verificá que aparezca un principalId. Conservalo para comparar la asignación.',`$oid = az webapp identity assign -g $rg -n $app --query principalId -o tsv
+if (!$oid) { throw 'Falta principalId' }
+$oid`],
+['Identidad y RBAC','13 · PowerShell','Conceder lectura','Esperá el ID de la asignación. Si el rol ya existe, no lo retires en la limpieza.',`$grant = az role assignment create --assignee-object-id $oid --assignee-principal-type ServicePrincipal --role 'Key Vault Secrets User' --scope $v.id --query id -o tsv
+if (!$grant) { throw 'Revisar permisos o asignación existente' }
+$grant`],
+['Identidad y RBAC','13 · PowerShell','Validar el alcance','Compará el principal y el alcance con los IDs anteriores. El permiso puede tardar unos minutos en aplicarse.',`az role assignment list --scope $v.id --query "[?principalId=='$oid'].{Identidad:principalId,Rol:roleDefinitionName,Alcance:scope}" -o table`],
+['Pausa','13','Descanso','Dejá abierta la terminal y retomá con la prueba de la aplicación.'],
+['Prueba y práctica','13 · SSH de la Web App','Leer desde la aplicación','Portal de Azure → App Service → SSH → Abrir. Pegá el bloque completo en Bash y escribí el nombre del almacén cuando lo pida. Esperá Lectura correcta y la misma versión. El token permanece en memoria.',`python - <<'PY'
+import os, json, re, urllib.request as http
+with open('/dev/tty') as tty:
+    print('Nombre del Key Vault:', flush=True)
+    vault = tty.readline().strip()
+if not re.fullmatch(r'[a-zA-Z0-9-]{3,24}',vault):
+    raise ValueError('Nombre inválido')
+def get(url, headers):
+    with http.urlopen(http.Request(url, headers=headers),timeout=15) as r:
+        return json.load(r)
+endpoint = os.environ['IDENTITY_ENDPOINT']
+token = get(endpoint+'?resource=https%3A%2F%2Fvault.azure.net&api-version=2019-08-01',
+            {'X-IDENTITY-HEADER':os.environ['IDENTITY_HEADER']})['access_token']
+data = get('https://'+vault+'.vault.azure.net/secrets/sc500-demo?api-version=7.4',
+           {'Authorization':'Bearer '+token})
+if 'value' in data:
+    print('Lectura correcta',data['id'])
+PY`],
+['Prueba y práctica','13 · Laboratorio','Repetir por parejas','Dedicá 10 min a la prueba guiada y 40 min a repetir los pasos en recursos propios. Un alumno ejecuta y el otro compara las evidencias. Ante 403 revisen rol, propagación y red. Ante 404 revisen nombre y existencia. Si falta IDENTITY_ENDPOINT, verifiquen la identidad y vuelvan a abrir SSH.'],
+['Controles y cierre','14–19','Debatir los controles','Revisá firewall, acceso privado, eliminación temporal, protección contra purga y Defender. Pedí al grupo elegir dos controles para el caso inicial y justificar el orden.'],
+['Controles y cierre','PowerShell local','Retirar el rol temporal','Solo si creaste esta asignación y terminaste el laboratorio. El último comando debe devolver una lista vacía. La identidad queda habilitada para futuras prácticas.',`if (!$grant -or !$grant.StartsWith($v.id + '/', [StringComparison]::OrdinalIgnoreCase)) { throw 'Verificar asignación' }
+az role assignment delete --ids $grant
+az role assignment list --scope $v.id --query "[?id=='$grant'].id" -o json`],
+['Controles y cierre','19','Cerrar la clase','Preguntá qué identidad leyó el secreto en cada terminal y qué evidencia lo demuestra. Confirmá que nadie haya guardado valores ni tokens.']
+]
+const key='sc500-02-Taller', boxes=[], groups=[...new Set(steps.map(s=>s[0]))], times=['00:00', '00:20', '00:40', '01:00', '01:20', '01:30', '02:20']
+let done=[]
+try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function update(){
+let n=boxes.filter(b=>b.checked).length
+score.textContent=n+' de '+steps.length+' pasos · '+Math.round(n*100/steps.length)+'%'
+bar.max=steps.length;bar.value=n
+try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch{note.textContent='Progreso temporal. Almacenamiento bloqueado.'}
+}
+groups.forEach((g,i)=>{
+let b=document.createElement('button');b.textContent=times[i]+' · '+g;b.onclick=()=>document.getElementById('s'+steps.findIndex(s=>s[0]==g)).scrollIntoView();document.querySelector('nav').append(b)})
+steps.forEach(([g,slide,title,tip,cmd],i)=>{
+let a=document.createElement('article');a.id='s'+i
+a.innerHTML='<small>'+times[groups.indexOf(g)]+'　/　'+slide+'</small><p><label><input type="checkbox">'+(i+1)+'. '+title+'</label></p><p>'+tip+'</p>'
+let c=a.querySelector('input');c.checked=!!done[i];c.onchange=update;boxes.push(c)
+if(cmd){let p=document.createElement('pre'),b=document.createElement('button');p.textContent=cmd;b.textContent='Copiar comando';b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado ✓'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Presioná Ctrl+C'}};a.append(b,p)}
+cards.append(a)})
+next.onclick=()=>boxes.find(b=>!b.checked)?.closest('article').scrollIntoView()
+reset.onclick=()=>{if(confirm('¿Borrar las marcas de esta clase?')){boxes.forEach(b=>b.checked=false);update()}}
+update()
+</script></html>
