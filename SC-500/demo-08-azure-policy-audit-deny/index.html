@@ -1,0 +1,144 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-500 · Azure Policy · Audit y Deny</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5fa;color:#142741;font:16px/1.55 system-ui}header{background:#102641;color:white;padding:38px 6%}main,section{max-width:1080px;margin:auto}small,b{color:#08756d;font-weight:700}header small{color:#71e2d1;letter-spacing:2px}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:16px 0}main{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:24px 12px}aside{position:sticky;top:14px;align-self:start}article,aside,details{background:white;border:1px solid #dae3ef;border-radius:16px;padding:20px;margin-bottom:16px;min-width:0}div{min-width:0}button,summary,label{cursor:pointer}button{background:#e7f0f7;color:#123651;border:none;border-radius:8px;font:600 14px system-ui;padding:10px;margin:3px}button:hover,.active{background:#08756d;color:white}nav button{width:100%;margin:3px 0;text-align:left}progress{width:100%;accent-color:#09887e}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#102641;color:#ccf6f2;border-radius:10px;font:14px/1.6 monospace}input{accent-color:#08756d;width:21px;height:21px;vertical-align:middle;margin-right:10px}label{font-weight:700;font-size:19px}article:has(:checked){background:#edfdf7}article{scroll-margin:16px}p{margin:10px 0}summary{font-weight:700}@media(max-width:760px){main{display:block}aside{position:static}}
+body{overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #dae3ef}th{background:#edf5fa}</style>
+<header><section><small>SC-500　 /　 DEMO 08　 /　 AZURE POLICY</small><h1>¿Por qué Azure bloqueó la creación?</h1>Finanzas exige la etiqueta CentroCosto en cada recurso compatible del grupo de laboratorio.<p>PPT 03 · Diapositivas 4–6 y 20–21 · 20 min + propagación</p></section></header>
+<main><aside><b id="score"></b><progress id="bar"></progress><nav></nav><button id="next">Ir al pendiente ↓</button><button id="reset">Reiniciar</button><p id="note">Marcado manual en este navegador. Copiar no ejecuta ni marca el paso.</p></aside><div>
+<details open><summary>Una regla, tres solicitudes</summary>
+<table><tr><th>Política activa</th><th>CentroCosto</th><th>Resultado esperado</th></tr><tr><td>Audit</td><td>Ausente</td><td>Permite y audita</td></tr><tr><td>Audit + Deny</td><td>Ausente</td><td>Bloquea</td></tr><tr><td>Audit + Deny</td><td>Finanzas</td><td>Permite por esta regla</td></tr></table>
+<p>Usá PowerShell con Azure CLI, sesión iniciada, permisos para definir y asignar directivas y crear recursos. Trabajá en una carpeta vacía para evitar sobrescribir los JSON. La demo deja recursos y asignaciones en Azure. Reiniciar las marcas solo borra el avance local.</p></details>
+<details><summary>Si cambiaste de terminal o falta --resource-group</summary><p>Cada terminal conserva sus propias variables. Consultá el grupo real en el portal. Ejecutá estas líneas en la nueva sesión antes del paso 8.</p><pre>$rgPolicy = Read-Host 'Nombre exacto del grupo del paso 1'
+az group show --name $rgPolicy -o table</pre><p>Si no ves la política en el portal, comprobá el ámbito y la asignación. El escaneo con --no-wait libera la terminal sin acelerar la evaluación.</p></details>
+<div id="cards"></div><a href="https://learn.microsoft.com/es-es/azure/governance/policy/how-to/determine-non-compliance">Microsoft Learn · Investigar el incumplimiento</a></div></main><script>
+const steps=[
+ [
+  "Preparación",
+  "Aislar el laboratorio",
+  "Verificá la suscripción con el primer bloque. El segundo usa un grupo nuevo si ya existe el original. Así evitamos que Deny bloquee la primera prueba al repetir la clase.",
+  "Guardá el nombre real del grupo para filtrar el portal o cambiar de terminal. Revisá si ya existen definiciones de la demo.",
+  "PowerShell",
+  [
+   "az account show --query \"{Suscripcion:name,Estado:state}\" -o table",
+   "$rgPolicy = \"rg-sc500-governance\"\n$existe = az group exists --name $rgPolicy\nif ($LASTEXITCODE) { throw 'Verificá tu sesión de Azure' }\nif ($existe -eq 'true') { $rgPolicy += '-' + [guid]::NewGuid().ToString('N').Substring(0,6) }\naz group create --name $rgPolicy --location eastus2 -o table\n$rgPolicy\naz policy definition list --query \"[?name=='sc500-audit-centrocosto' || name=='sc500-deny-centrocosto'].{Nombre:name,Modo:mode,Regla:policyRule}\" -o json"
+  ]
+ ],
+ [
+  "Audit",
+  "Escribir la regla",
+  "Finanzas quiere identificar el área responsable del gasto. La condición se cumple cuando falta CentroCosto. Audit registra el incumplimiento y deja continuar.",
+  "Se genera policy-audit.json en la carpeta actual. Todavía no hay cambios en Azure Policy.",
+  "PowerShell",
+  [
+   "@'\n{\n  \"if\": {\n    \"field\": \"tags['CentroCosto']\",\n    \"exists\": \"false\"\n  },\n  \"then\": {\n    \"effect\": \"audit\"\n  }\n}\n'@ | Set-Content -Path .\\policy-audit.json -Encoding ascii"
+  ]
+ ],
+ [
+  "Audit",
+  "Registrar la definición",
+  "Indexed evalúa recursos compatibles con etiquetas y ubicación. Si la definición ya existe y coincide con el paso 2, reutilizala y marcá este paso sin ejecutar el comando. Si difiere, detenete.",
+  "Definición personalizada sc500-audit-centrocosto. El reglamento está escrito, falta indicar dónde se aplica.",
+  "PowerShell",
+  [
+   "az policy definition create --name \"sc500-audit-centrocosto\" --display-name \"SC500 - Auditar etiqueta CentroCosto\" --mode Indexed --rules .\\policy-audit.json --output table"
+  ]
+ ],
+ [
+  "Audit",
+  "Asignar Audit al grupo",
+  "El primer bloque asigna la regla solo al grupo elegido. El segundo confirma la asignación. Esperá unos minutos para que se propague.",
+  "Buscá sc500-audit-cc. Si ya aparece sc500-deny-cc, revisá el grupo antes de continuar.",
+  "PowerShell",
+  [
+   "$scopePolicy = az group show --name $rgPolicy --query id -o tsv\n$policyId = az policy definition show --name \"sc500-audit-centrocosto\" --query id -o tsv\nif (!$scopePolicy -or !$policyId -or !$scopePolicy.EndsWith(\"/resourceGroups/$rgPolicy\")) { throw 'Revisá grupo y definición' }\naz policy assignment create --name \"sc500-audit-cc\" --display-name \"SC500 - Auditar CentroCosto\" --policy $policyId --scope $scopePolicy -o table",
+   "az policy assignment list --scope $scopePolicy --query \"[].{Nombre:displayName,Politica:name}\" -o table"
+  ]
+ ],
+ [
+  "Audit",
+  "Crear sin etiqueta",
+  "Preguntá si Azure permitirá crear la cuenta. Audit funciona como una cámara que registra una infracción.",
+  "Succeeded y etiquetas vacías. La creación exitosa por sí sola no demuestra que Azure haya registrado la infracción.",
+  "PowerShell",
+  [
+   "$storage1 = \"stsc500\" + (Get-Random -Minimum 100000 -Maximum 999999)",
+   "az storage account create --name $storage1 --resource-group $rgPolicy --location eastus2 --sku Standard_LRS --kind StorageV2 --allow-blob-public-access false --query \"{Nombre:name,Estado:provisioningState,Etiquetas:tags}\" --output json"
+  ]
+ ],
+ [
+  "Audit",
+  "Verificar el incumplimiento",
+  "Solicitá la evaluación. En Azure Portal → Policy → Compliance, filtrá por el grupo real y abrí SC500 - Auditar CentroCosto → Resource compliance. Buscá la primera cuenta y elegí … → View compliance details.",
+  "Buscá Non-compliant por ausencia de CentroCosto. Not started indica que aún falta la evaluación. Actualizá más tarde. El segundo comando consulta el estado desde la terminal. Dejá el paso pendiente hasta verlo.",
+  "PowerShell",
+  [
+   "az policy state trigger-scan --resource-group $rgPolicy --no-wait",
+   "az policy state list --resource-group $rgPolicy --filter \"PolicyAssignmentName eq 'sc500-audit-cc'\" --query \"[].{Recurso:resourceId,Estado:complianceState}\" -o table"
+  ]
+ ],
+ [
+  "Deny",
+  "Preparar la regla preventiva",
+  "La condición sigue igual. Cambiamos el efecto a Deny y conservamos Audit. Creá la segunda definición solo si no existía en el paso 1. Si existe, verificá que coincida antes de reutilizarla.",
+  "El archivo policy-deny.json y la definición sc500-deny-centrocosto contienen el efecto deny.",
+  "PowerShell",
+  [
+   "@'\n{\n  \"if\": {\n    \"field\": \"tags['CentroCosto']\",\n    \"exists\": \"false\"\n  },\n  \"then\": {\n    \"effect\": \"deny\"\n  }\n}\n'@ | Set-Content -Path .\\policy-deny.json -Encoding ascii",
+   "az policy definition create --name \"sc500-deny-centrocosto\" --display-name \"SC500 - Exigir etiqueta CentroCosto\" --mode Indexed --rules .\\policy-deny.json --output table"
+  ]
+ ],
+ [
+  "Deny",
+  "Asignar y comprobar Deny",
+  "Seguí en la misma terminal. Si cambiaste de ventana, recuperá primero el grupo con el bloque de ayuda al inicio. Una definición sin asignar no bloquea recursos.",
+  "Deben aparecer sc500-audit-cc y sc500-deny-cc. Esperá la propagación. Deny no borra la cuenta ya creada.",
+  "PowerShell",
+  [
+   "$scopePolicy = az group show --name $rgPolicy --query id -o tsv\n$policyId = az policy definition show --name \"sc500-deny-centrocosto\" --query id -o tsv\nif (!$scopePolicy -or !$policyId -or !$scopePolicy.EndsWith(\"/resourceGroups/$rgPolicy\")) { throw 'Revisá grupo y definición' }\naz policy assignment create --name \"sc500-deny-cc\" --display-name \"SC500 - Exigir CentroCosto\" --policy $policyId --scope $scopePolicy -o table",
+   "az policy assignment list --scope $scopePolicy --query \"[].{Nombre:displayName,Politica:name}\" -o table"
+  ]
+ ],
+ [
+  "Deny",
+  "Repetir sin CentroCosto",
+  "El usuario conserva los mismos permisos. Ante la falta de etiqueta, la condición Exists = false da True y Deny bloquea la solicitud.",
+  "RequestDisallowedByPolicy. Verificá policyAssignmentName = sc500-deny-cc y policyDefinitionEffect = deny. Si se crea, revisá el ámbito y esperá la propagación. Usá un nombre nuevo para repetir este paso.",
+  "PowerShell",
+  [
+   "$storage2 = \"stsc500\" + (Get-Random -Minimum 100000 -Maximum 999999)",
+   "az storage account create --name $storage2 --resource-group $rgPolicy --location eastus2 --sku Standard_LRS --kind StorageV2 --allow-blob-public-access false --query \"{Nombre:name,Estado:provisioningState,Etiquetas:tags}\" --output json"
+  ]
+ ],
+ [
+  "Validación",
+  "Agregar CentroCosto y volver a intentar",
+  "Usá el mismo nombre de la solicitud bloqueada. Ahora la etiqueta existe y la condición de bloqueo da False. La regla solo verifica presencia. Incluso CentroCosto=Pepito pasaría esta regla.",
+  "Esperamos Succeeded y CentroCosto = Finanzas. Confirmalo en la salida antes de marcar. RBAC autoriza la operación y Policy evalúa las condiciones del recurso.",
+  "PowerShell",
+  [
+   "az storage account create --name $storage2 --resource-group $rgPolicy --location eastus2 --sku Standard_LRS --kind StorageV2 --allow-blob-public-access false --tags CentroCosto=Finanzas --query \"{Nombre:name,Estado:provisioningState,Etiquetas:tags}\" --output json"
+  ]
+ ]
+]
+const key='sc500-policy08-templates', boxes=[], groups=[...new Set(steps.map(s=>s[0]))]
+let done=[]
+try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function update(){
+let n=boxes.filter(b=>b.checked).length
+score.textContent=n+' de '+steps.length+' pasos · '+Math.round(n*100/steps.length)+'%'
+bar.max=steps.length;bar.value=n
+try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch{note.textContent='Progreso temporal. Almacenamiento bloqueado.'}
+}
+groups.forEach((g,i)=>{
+let b=document.createElement('button');b.textContent=(i+1)+' · '+g;b.onclick=()=>document.getElementById('s'+steps.findIndex(s=>s[0]==g)).scrollIntoView();document.querySelector('nav').append(b)})
+steps.forEach(([g,title,tip,result,terminal,commands],i)=>{
+let a=document.createElement('article');a.id='s'+i
+a.innerHTML='<small>'+g+' · '+terminal+'</small><p><label><input type="checkbox">'+(i+1)+'. '+title+'</label></p><p>'+tip+'</p>'
+let c=a.querySelector('input');c.checked=!!done[i];c.onchange=update;boxes.push(c)
+commands.forEach((cmd,j)=>{let p=document.createElement('pre'),b=document.createElement('button');p.textContent=cmd;b.textContent='Copiar · '+terminal+(commands.length>1?' · '+(j+1):'');b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado ✓'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Presioná Ctrl+C'}};let expected=document.createElement('p');expected.innerHTML='<b>Resultado esperado</b> · '+result;a.append(b,p);if(j===commands.length-1)a.append(expected)})
+if(!commands.length){let p=document.createElement('p');p.textContent=result;a.append(p)}
+cards.append(a)})
+next.onclick=()=>boxes.find(b=>!b.checked)?.closest('article').scrollIntoView()
+reset.onclick=()=>{if(confirm('¿Borrar las marcas de esta clase?')){boxes.forEach(b=>b.checked=false);update()}}
+update()
+</script></html>
