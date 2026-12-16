@@ -1,0 +1,166 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-500 · Identidad administrada y Key Vault</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5fa;color:#142741;font:16px/1.55 system-ui}header{background:#102641;color:white;padding:38px 6%}main,section{max-width:1080px;margin:auto}small,b{color:#08756d;font-weight:700}header small{color:#71e2d1;letter-spacing:2px}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:16px 0}main{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:24px 12px}aside{position:sticky;top:14px;align-self:start}article,aside,details{background:white;border:1px solid #dae3ef;border-radius:16px;padding:20px;margin-bottom:16px;min-width:0}div{min-width:0}button,summary,label{cursor:pointer}button{background:#e7f0f7;color:#123651;border:none;border-radius:8px;font:600 14px system-ui;padding:10px;margin:3px}button:hover,.active{background:#08756d;color:white}nav button{width:100%;margin:3px 0;text-align:left}progress{width:100%;accent-color:#09887e}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#102641;color:#ccf6f2;border-radius:10px;font:14px/1.6 monospace}input{accent-color:#08756d;width:21px;height:21px;vertical-align:middle;margin-right:10px}label{font-weight:700;font-size:19px}article:has(:checked){background:#edfdf7}article{scroll-margin:16px}p{margin:10px 0}summary{font-weight:700}@media(max-width:760px){main{display:block}aside{position:static}}
+</style>
+<header><section><small>SC-500　 /　 DEMO 06　 /　 KEY VAULT · 02</small><h1>Del 403 al 200 con Managed Identity</h1>¿Cómo puede una aplicación leer un secreto sin guardar credenciales en su código?</section></header>
+<main><aside><b id="score"></b><progress id="bar"></progress><nav></nav><button id="next">Ir al pendiente ↓</button><button id="reset">Reiniciar</button><p id="note">Marcado manual en este navegador. Copiar no ejecuta ni marca el paso.</p></aside><div>
+<details open><summary>Preparación · PowerShell y SSH</summary><p>PowerShell con Azure CLI y sesión iniciada en la suscripción de práctica. Necesitás permisos para crear la aplicación, habilitar su identidad y asignar roles. Usá datos ficticios.</p><p>Secreto previsto <b>sc500-demo</b>. Si usaste otro, cambiá el nombre en los pasos 1 y 7. No proyectes el token ni el valor. Desactivá el trazado de Bash si lo tenés activo.</p><p>Marcá cada paso tras verificar su resultado. Reiniciar las marcas conserva los recursos y permisos en Azure.</p></details>
+<div id="cards"></div></div></main><script>
+const steps=[
+ [
+  "Preparación",
+  "Verificar el secreto con tu usuario",
+  "Usá una bóveda de laboratorio con RBAC. Ingresá solo su nombre. La consulta muestra el identificador sin exponer la contraseña.",
+  "Una URL con el nombre y la versión. Si aparece SecretNotFound, listá los nombres con az keyvault secret list --vault-name $kv --query \"[].name\" -o table.",
+  "PowerShell",
+  [
+   "$kv = Read-Host 'Nombre del Key Vault'\n$secret = 'sc500-demo'\naz keyvault secret show --vault-name $kv --name $secret --query id -o tsv"
+  ]
+ ],
+ [
+  "Preparación",
+  "Confirmar grupo y región",
+  "Antes de crear recursos, comprobá que estás en el entorno previsto.",
+  "La tabla identifica la bóveda, el grupo y la región.",
+  "PowerShell",
+  [
+   "az keyvault show --name $kv --query \"{KeyVault:name,ResourceGroup:resourceGroup,Location:location}\" -o table"
+  ]
+ ],
+ [
+  "Preparación",
+  "Preparar el plan Linux",
+  "El plan aporta el cómputo. Como en un edificio, varias aplicaciones pueden compartir la infraestructura. Si ya existe un plan de laboratorio adecuado, usá su nombre y omití la creación.",
+  "Se muestran cuatro variables y el plan F1. Ante un error de cuota, revisá la disponibilidad antes de continuar.",
+  "PowerShell",
+  [
+   "$rg = az keyvault show --name $kv --query resourceGroup -o tsv\n$location = az keyvault show --name $kv --query location -o tsv\n$plan = \"asp-sc500-demo\"\n$app = \"app-sc500-\" + (Get-Random -Minimum 10000 -Maximum 99999)\n$rg, $location, $plan, $app",
+   "az appservice plan create --name $plan --resource-group $rg --location $location --sku F1 --is-linux --output table"
+  ]
+ ],
+ [
+  "Preparación",
+  "Crear la Web App",
+  "Para reproducir el 403 usá una aplicación nueva sin permisos previos. Si reutilizás la app de la clase, definí $app con su nombre real y omití este comando.",
+  "Estado Running y nombre de host.",
+  "PowerShell",
+  [
+   "az webapp create --resource-group $rg --plan $plan --name $app --runtime \"PYTHON:3.12\" --query \"{Nombre:name,Estado:state,URL:defaultHostName}\" --output table"
+  ]
+ ],
+ [
+  "Identidad",
+  "Revisar la identidad inicial",
+  "Preguntá qué identidad podría presentar la aplicación al pedir acceso.",
+  "En una app nueva no hay principalId de sistema. Si ya existe, revisá sus permisos antes de interpretar el resultado.",
+  "PowerShell",
+  [
+   "az webapp identity show --resource-group $rg --name $app --output json"
+  ]
+ ],
+ [
+  "Identidad",
+  "Habilitar la identidad del sistema",
+  "El empleado recibe su credencial. ¿Eso alcanza para abrir la bóveda?",
+  "SystemAssigned, principalId y tenantId.",
+  "PowerShell",
+  [
+   "az webapp identity assign --resource-group $rg --name $app --output json"
+  ]
+ ],
+ [
+  "Prueba de acceso",
+  "Probar la lectura antes de otorgar acceso",
+  "Abrí SSH desde PowerShell. Si el enlace falla, usá App Service → SSH → Abrir. Pegá los otros tres bloques en Bash. Ingresá el mismo nombre de bóveda que en el paso 1. Conservá ambas terminales.",
+  "Longitud de token mayor que cero y HTTP 403. Si ya devuelve 200, revisá permisos heredados y omití la asignación adicional.",
+  "PowerShell → SSH",
+  [
+   "$hostApp = az webapp show -g $rg -n $app --query defaultHostName -o tsv\nStart-Process (\"https://\" + ($hostApp -replace '^([^.]+)[.]', '$1.scm.') + \"/webssh/host\")",
+   "read -p \"Nombre del Key Vault: \" KV",
+   "\nSECRET=\"sc500-demo\"\nTOKEN=$(curl -fsS \"$IDENTITY_ENDPOINT?resource=https://vault.azure.net&api-version=2019-08-01\" -H \"X-IDENTITY-HEADER: $IDENTITY_HEADER\" | python -c \"import sys,json; print(json.load(sys.stdin)['access_token'])\")\necho \"Longitud del token: ${#TOKEN}\"",
+   "curl -sS -o /dev/null -w \"HTTP Status: %{http_code}\\n\" -H \"Authorization: Bearer $TOKEN\" \"https://${KV}.vault.azure.net/secrets/${SECRET}?api-version=7.4\""
+  ]
+ ],
+ [
+  "Prueba de acceso",
+  "Identificar a quién autorizar",
+  "Regresá a PowerShell. Compará el ID con el paso 6.",
+  "El mismo principalId de la identidad administrada.",
+  "PowerShell",
+  [
+   "$principalId = az webapp identity show --resource-group $rg --name $app --query principalId -o tsv\n$principalId"
+  ]
+ ],
+ [
+  "Prueba de acceso",
+  "Delimitar el alcance",
+  "Revisá el recurso al que se aplicará la asignación.",
+  "El ID termina en /vaults/ seguido del nombre de tu bóveda.",
+  "PowerShell",
+  [
+   "$kvScope = az keyvault show --name $kv --query id -o tsv\n$kvScope"
+  ]
+ ],
+ [
+  "Prueba de acceso",
+  "Diagnosticar el 403",
+  "En SSH, leé únicamente el código de error. ¿Falta autorización o la red bloquea el acceso?",
+  "ForbiddenByRbac. Si aparece ForbiddenByFirewall, revisá la conectividad antes de seguir. Con HTTP 401, renová el token del paso 7.",
+  "SSH · Bash",
+  [
+   "curl -sS -H \"Authorization: Bearer $TOKEN\" \"https://${KV}.vault.azure.net/secrets/${SECRET}?api-version=7.4\" | python -c \"import sys,json; e=json.load(sys.stdin).get('error',{}); print(e.get('innererror',{}).get('code') or e.get('code','Sin error'))\""
+  ]
+ ],
+ [
+  "Permiso y lectura",
+  "Conceder lectura a la identidad",
+  "Solo ante falta de permisos RBAC. Key Vault Secrets User permite leer valores de todos los secretos de esta bóveda, sin modificarlos. Usá una bóveda aislada. En producción evaluá limitar el alcance al secreto necesario.",
+  "La asignación muestra el rol y el alcance. Si falla roleAssignments/write, necesitás que un administrador autorizado haga la asignación.",
+  "PowerShell",
+  [
+   "az role assignment create --assignee-object-id $principalId --assignee-principal-type ServicePrincipal --role \"Key Vault Secrets User\" --scope $kvScope --output table"
+  ]
+ ],
+ [
+  "Permiso y lectura",
+  "Repetir la misma solicitud",
+  "Volvé a la sesión SSH original. Compará con el paso 7 sin cambiar la aplicación ni la solicitud.",
+  "HTTP Status: 200. Si sigue en 403, esperá unos minutos, repetí y revisá el diagnóstico del paso 10.",
+  "SSH · Bash",
+  [
+   "curl -sS -o /dev/null -w \"HTTP Status: %{http_code}\\n\" -H \"Authorization: Bearer $TOKEN\" \"https://${KV}.vault.azure.net/secrets/${SECRET}?api-version=7.4\""
+  ]
+ ],
+ [
+  "Permiso y lectura",
+  "Confirmar la lectura sin mostrar el valor",
+  "Mostrá solo la presencia y longitud del dato. Preguntá al grupo qué cambió entre el 403 y el 200.",
+  "Secreto recuperado: True y la longitud del valor. La identidad obtuvo el token y RBAC autorizó la lectura.",
+  "SSH · Bash",
+  [
+   "curl -sS -H \"Authorization: Bearer $TOKEN\" \"https://${KV}.vault.azure.net/secrets/${SECRET}?api-version=7.4\" | python -c \"import sys,json; d=json.load(sys.stdin); print('Secreto recuperado:', 'value' in d); print('Longitud:', len(d.get('value','')))\""
+  ]
+ ]
+]
+const key='sc500-kv02-templates', boxes=[], groups=[...new Set(steps.map(s=>s[0]))]
+let done=[]
+try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function update(){
+let n=boxes.filter(b=>b.checked).length
+score.textContent=n+' de '+steps.length+' pasos · '+Math.round(n*100/steps.length)+'%'
+bar.max=steps.length;bar.value=n
+try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch{note.textContent='Progreso temporal. Almacenamiento bloqueado.'}
+}
+groups.forEach((g,i)=>{
+let b=document.createElement('button');b.textContent=(i+1)+' · '+g;b.onclick=()=>document.getElementById('s'+steps.findIndex(s=>s[0]==g)).scrollIntoView();document.querySelector('nav').append(b)})
+steps.forEach(([g,title,tip,result,terminal,commands],i)=>{
+let a=document.createElement('article');a.id='s'+i
+a.innerHTML='<small>'+g+' · '+terminal+'</small><p><label><input type="checkbox">'+(i+1)+'. '+title+'</label></p><p>'+tip+'</p>'
+let c=a.querySelector('input');c.checked=!!done[i];c.onchange=update;boxes.push(c)
+commands.forEach((cmd,j)=>{let p=document.createElement('pre'),b=document.createElement('button');p.textContent=cmd;b.textContent='Copiar · '+(i===6?(j?'SSH':'PowerShell'):terminal)+(commands.length>1?' · '+(j+1):'');b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado ✓'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Presioná Ctrl+C'}};let expected=document.createElement('p');expected.innerHTML='<b>Resultado esperado</b> · '+result;a.append(b,p);if(j===commands.length-1)a.append(expected)})
+cards.append(a)})
+next.onclick=()=>boxes.find(b=>!b.checked)?.closest('article').scrollIntoView()
+reset.onclick=()=>{if(confirm('¿Borrar las marcas de esta clase?')){boxes.forEach(b=>b.checked=false);update()}}
+update()
+</script></html>
