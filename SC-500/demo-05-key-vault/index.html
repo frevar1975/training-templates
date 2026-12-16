@@ -59,6 +59,13 @@ const steps=[
     "az keyvault create --name $kv --resource-group $rg --enable-rbac-authorization true --query \"{Nombre:name,RBAC:properties.enableRbacAuthorization}\" -o table"
   ],
   [
+    "Primer intento",
+    "Intentar guardar antes de dar permisos",
+    "Antes de ejecutar, preguntá al grupo «Si yo creé la bóveda, ¿puedo guardar un secreto?» Pedí una predicción y ejecutá el comando sin asignar todavía ningún rol.",
+    "Si faltan permisos de escritura, buscá 403 Forbidden con ForbiddenByRbac y la acción setSecret. Marcá el paso cuando hayas explicado el resultado, aunque la escritura haya fallado.",
+    "az keyvault secret set --vault-name $kv --name sc500-demo --value \"SoloDemo-500\" --query id -o tsv"
+  ],
+  [
     "Permisos",
     "Obtener el alcance",
     "Limitá el permiso al almacén recién creado.",
@@ -68,21 +75,21 @@ const steps=[
   [
     "Permisos",
     "Identificar al usuario",
-    "Obtené el ID de objeto de tu cuenta en Microsoft Entra.",
+    "Identificá la cuenta que intentó guardar el secreto. Si el error muestra un oid del solicitante, corresponde al ID de objeto de esa cuenta.",
     "Sin salida. El identificador queda en $oid.",
     "$oid = az ad signed-in-user show --query id -o tsv"
   ],
   [
     "Permisos",
     "Autorizar la gestión de secretos",
-    "Crear el almacén y operar sobre sus secretos requieren permisos distintos.",
+    "Key Vault Secrets Officer permite gestionar secretos en esta bóveda. Para otorgarlo necesitás permiso para asignar roles. Si aquí aparece AuthorizationFailed para roleAssignments/write, pedí al administrador del laboratorio que realice la asignación.",
     "La tabla muestra tu ID y un alcance que termina en el nombre del almacén.",
     "az role assignment create --assignee-object-id $oid --assignee-principal-type User --role \"Key Vault Secrets Officer\" --scope $scope --query \"{Usuario:principalId,Alcance:scope}\" -o table"
   ],
   [
     "Secreto",
-    "Guardar un dato ficticio",
-    "Guardá un valor de práctica. Si aparece ForbiddenByRbac, esperá unos minutos y repetí solo este paso. Si persiste, revisá la asignación y el alcance.",
+    "Repetir exactamente el primer intento",
+    "Compará con el paso 8. Mantené la misma cuenta, bóveda y valor. Si sigue apareciendo ForbiddenByRbac, esperá unos minutos y repetí este comando. Si persiste, revisá el usuario y el alcance del rol.",
     "Una URL termina en /secrets/sc500-demo/ y un identificador de versión.",
     "az keyvault secret set --vault-name $kv --name sc500-demo --value \"SoloDemo-500\" --query id -o tsv"
   ],
@@ -94,7 +101,7 @@ const steps=[
     "az keyvault secret show --vault-name $kv --name sc500-demo --query value -o tsv"
   ]
 ]
-const key='sc500-kv01-templates', boxes=[], groups=[...new Set(steps.map(s=>s[0]))]
+const key='sc500-kv01-rbac-templates', boxes=[], groups=[...new Set(steps.map(s=>s[0]))]
 let done=[]
 try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
 function update(){
@@ -110,6 +117,12 @@ let a=document.createElement('article');a.id='s'+i
 a.innerHTML='<small>'+g+'</small><p><label><input type="checkbox">'+(i+1)+'. '+title+'</label></p><p>'+tip+'</p>'
 let c=a.querySelector('input');c.checked=!!done[i];c.onchange=update;boxes.push(c)
 if(cmd){let p=document.createElement('pre'),b=document.createElement('button');p.textContent=cmd;b.textContent='Copiar comando';b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado ✓'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Presioná Ctrl+C'}};let expected=document.createElement('p');expected.innerHTML='<b>Resultado esperado</b> · '+result;a.append(b,p,expected)}
+if(i===7){
+ const info=document.createElement('div')
+ info.style.cssText='background:#fff5da;padding:16px;border-radius:10px;margin-top:14px'
+ info.innerHTML='<strong>Pausa docente · ¿Por qué falló?</strong><p>Crear la bóveda pertenece al <b>plano de control</b>. Guardar y leer secretos pertenece al <b>plano de datos</b>. Azure evalúa esos permisos por separado. Es como encargar la instalación de una caja fuerte y necesitar una autorización aparte para abrirla.</p><p><strong>Si aparece ForbiddenByRbac</strong>, el usuario inició sesión, pero Azure no autorizó la escritura. Seguí con los pasos 9 a 11 y repetí la prueba en el 12.</p><p><strong>Si devuelve una URL</strong>, ya tenés permiso de escritura. En Key Vault → Control de acceso (IAM) → Ver mi acceso, revisá los roles directos y heredados. No retires permisos. Podés marcar 9 a 11 como revisados y pasar al 12 sin asignar otro rol. Cada escritura exitosa genera una versión.</p><p><strong>Si dice ForbiddenByFirewall</strong>, revisá la red permitida antes de seguir. El rol de secretos no resuelve ese bloqueo.</p>'
+ a.append(info)
+}
 cards.append(a)})
 next.onclick=()=>boxes.find(b=>!b.checked)?.closest('article').scrollIntoView()
 reset.onclick=()=>{if(confirm('¿Borrar las marcas de esta clase?')){boxes.forEach(b=>b.checked=false);update()}}
