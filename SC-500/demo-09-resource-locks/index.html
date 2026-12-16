@@ -1,0 +1,134 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-500 · Resource Locks · CanNotDelete y ReadOnly</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5fa;color:#142741;font:16px/1.55 system-ui}header{background:#102641;color:white;padding:38px 6%}main,section{max-width:1080px;margin:auto}small,b{color:#08756d;font-weight:700}header small{color:#71e2d1;letter-spacing:2px}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:16px 0}main{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:24px 12px}aside{position:sticky;top:14px;align-self:start}article,aside,details{background:white;border:1px solid #dae3ef;border-radius:16px;padding:20px;margin-bottom:16px;min-width:0}div{min-width:0}button,summary,label{cursor:pointer}button{background:#e7f0f7;color:#123651;border:none;border-radius:8px;font:600 14px system-ui;padding:10px;margin:3px}button:hover,.active{background:#08756d;color:white}nav button{width:100%;margin:3px 0;text-align:left}progress{width:100%;accent-color:#09887e}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#102641;color:#ccf6f2;border-radius:10px;font:14px/1.6 monospace}input{accent-color:#08756d;width:21px;height:21px;vertical-align:middle;margin-right:10px}label{font-weight:700;font-size:19px}article:has(:checked){background:#edfdf7}article{scroll-margin:16px}p{margin:10px 0}summary{font-weight:700}@media(max-width:760px){main{display:block}aside{position:static}}
+body{overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #dae3ef}th{background:#edf5fa}</style>
+<header><section><small>SC-500　 /　 DEMO 09　 /　 RESOURCE LOCKS</small><h1>¿Se puede editar sin poder borrar?</h1>Protegé un recurso de laboratorio y compará dos tipos de bloqueo con la misma operación.<p>PPT 03 · Diapositivas 12 y 18 · 10–15 min</p></section></header>
+<main><aside><b id="score"></b><progress id="bar"></progress><nav></nav><button id="next">Ir al pendiente ↓</button><button id="reset">Reiniciar</button><p id="note">Marcado manual en este navegador. Copiar no ejecuta ni marca el paso.</p></aside><div>
+<details open><summary>Antes de empezar · Una sola terminal PowerShell</summary><p>Usá Azure CLI con una sesión iniciada y permisos para administrar NSG y bloqueos. Necesitás Microsoft.Network registrado. Copiá un bloque por vez. Si aparece un error inesperado, detenete y revisá el destino.</p><p>Los bloqueos protegen operaciones del plano de control. No sustituyen las copias de seguridad ni protegen las operaciones del plano de datos. Una persona autorizada puede retirarlos.</p></details>
+<details><summary>Para explicar en clase · Comparación de resultados</summary>
+<table><tr><th>Bloqueo</th><th>Leer NSG</th><th>Editar etiqueta</th><th>Borrar NSG</th></tr><tr><td>CanNotDelete</td><td>Sí</td><td>Sí</td><td>Bloqueado</td></tr><tr><td>ReadOnly</td><td>Sí</td><td>Bloqueado</td><td>Bloqueado</td></tr></table>
+<p>Suponemos que RBAC y Azure Policy permiten la operación. La persona puede tener la llave del archivo y aun así encontrar el documento protegido contra cambios.</p><p>RBAC determina quién puede actuar. Policy evalúa las reglas corporativas. Locks protege el recurso frente a operaciones administrativas concretas.</p></details>
+<div id="cards"></div>
+<details><summary>Limpieza opcional · Solo el NSG de esta sesión</summary><p>El paso 9 conserva el recurso. Para retirarlo, verificá su nombre y copiá este bloque por separado. Si perdiste la sesión, revisá los bloqueos y la marca Demo09 en el portal antes de intervenir. Reiniciar el seguimiento solo borra las marcas del navegador.</p><pre id="clean"></pre></details>
+<a href="https://learn.microsoft.com/es-es/azure/azure-resource-manager/management/lock-resources">Microsoft Learn · Bloqueos de recursos</a></div></main><script>
+document.getElementById("clean").textContent="& {\n$obj09 = az network nsg show -g $rg09 -n $nsg09 -o json | ConvertFrom-Json\nif (!$marca09 -or !$obj09.id -or $obj09.id -ne $id09 -or $obj09.tags.Demo09 -ne $marca09 -or $nsg09 -notmatch '^nsg-sc500-09-[a-f0-9]{8}$' -or $obj09.subnets -or $obj09.networkInterfaces) { throw 'El destino no coincide con el NSG aislado de esta pr\u00e1ctica' }\nif ((Read-Host \"Escrib\u00ed el nombre exacto $nsg09 para eliminarlo\") -eq $nsg09) {\n    az network nsg delete -g $rg09 -n $nsg09\n}\n}";
+const steps=[
+ [
+  "Preparación",
+  "Confirmar el entorno",
+  "Usá el grupo original de la demo 08. Si tu práctica creó un grupo con sufijo, reemplazá el nombre en el segundo bloque.",
+  "La suscripción y el grupo corresponden al laboratorio. No sigas ante errores de permisos o de ámbito.",
+  "PowerShell",
+  [
+   "az account show --query \"{Suscripcion:name,Estado:state}\" -o table",
+   "$rg09 = 'rg-sc500-governance'\n$grupo09 = az group show --name $rg09 --query id -o tsv\nif (!$grupo09) { throw 'Revisá la suscripción y el grupo de laboratorio' }\n$grupo09"
+  ]
+ ],
+ [
+  "Preparación",
+  "Crear un recurso descartable",
+  "Un equipo necesita actualizar los metadatos de un grupo de seguridad de red (NSG) sin riesgo de eliminarlo por accidente. Usamos uno nuevo, sin asociarlo a ninguna red. CentroCosto cumple la regla de la demo 08.",
+  "Anotá el nombre nsg-sc500-09-… y el grupo. La salida muestra CentroCosto = Finanzas y Fase = Inicial.",
+  "PowerShell",
+  [
+   "$marca09 = [guid]::NewGuid().ToString('N')\n$nsg09 = 'nsg-sc500-09-' + $marca09.Substring(0,8)\n$tipo09 = 'Microsoft.Network/networkSecurityGroups'\n$id09 = \"$grupo09/providers/$tipo09/$nsg09\"\naz network nsg create -g $rg09 -n $nsg09 -l eastus2 --tags CentroCosto=Finanzas Demo09=$marca09 Fase=Inicial -o none\nif ($LASTEXITCODE) { throw 'No se pudo crear el NSG de prueba' }\naz network nsg show -g $rg09 -n $nsg09 --query \"{Nombre:name,Grupo:resourceGroup,Etiquetas:tags}\" -o json"
+  ]
+ ],
+ [
+  "CanNotDelete",
+  "Proteger solo el NSG",
+  "¿Tener permiso de borrado alcanza para eliminar un recurso protegido? En Azure Portal buscá el NSG por nombre y abrí Settings → Locks (Bloqueos).",
+  "Nivel CanNotDelete. Confirmá que el ID contiene el nombre del NSG antes de seguir.",
+  "PowerShell",
+  [
+   "az lock create --name sc500-09-delete --resource-group $rg09 --resource-type $tipo09 --resource-name $nsg09 --lock-type CanNotDelete --query \"{Nombre:name,Nivel:level,Id:id}\" -o json"
+  ]
+ ],
+ [
+  "CanNotDelete",
+  "Intentar eliminarlo y comprobar que sigue ahí",
+  "Es un intento real de eliminación. El bloque verifica el identificador, la marca de esta sesión, la ausencia de asociaciones y el nivel del bloqueo. Ejecutá el segundo bloque para comprobar que el recurso sigue presente.",
+  "Esperá ScopeLocked o un mensaje que identifique el bloqueo. AuthorizationFailed indica falta de permisos. Si se elimina, detené la práctica.",
+  "PowerShell",
+  [
+   "& {\n$obj09 = az network nsg show -g $rg09 -n $nsg09 -o json | ConvertFrom-Json\nif (!$marca09 -or !$obj09.id -or $obj09.id -ne $id09 -or $obj09.tags.Demo09 -ne $marca09 -or $nsg09 -notmatch '^nsg-sc500-09-[a-f0-9]{8}$' -or $obj09.subnets -or $obj09.networkInterfaces) { throw 'El destino no coincide con el NSG aislado de esta práctica' }\n$nivel09 = az lock show --name sc500-09-delete --resource-group $rg09 --resource-type $tipo09 --resource-name $nsg09 --query level -o tsv\nif (!$nivel09 -or $nivel09 -ne 'CanNotDelete') { throw 'No se verificó CanNotDelete' }\naz network nsg delete -g $rg09 -n $nsg09\n}",
+   "az network nsg show -g $rg09 -n $nsg09 --query \"{Nombre:name,Fase:tags.Fase,CentroCosto:tags.CentroCosto}\" -o table"
+  ]
+ ],
+ [
+  "CanNotDelete",
+  "Cambiar una etiqueta con el bloqueo activo",
+  "Pedí una predicción. CanNotDelete protege contra el borrado y permite esta actualización. Conservamos CentroCosto para aislar el efecto del bloqueo.",
+  "Fase cambia a Revisado. El NSG sigue protegido.",
+  "PowerShell",
+  [
+   "az network nsg update -g $rg09 -n $nsg09 --set tags.Fase=Revisado --query tags -o json"
+  ]
+ ],
+ [
+  "ReadOnly",
+  "Agregar el bloqueo de solo lectura",
+  "Conservá CanNotDelete y agregá ReadOnly al mismo recurso. Cuando coinciden dos restricciones prevalece la más estricta.",
+  "ReadOnly aparece en la salida. En el portal, actualizá Locks para mostrar ambos bloqueos.",
+  "PowerShell",
+  [
+   "az lock create --name sc500-09-lectura --resource-group $rg09 --resource-type $tipo09 --resource-name $nsg09 --lock-type ReadOnly --query \"{Nombre:name,Nivel:level,Id:id}\" -o json"
+  ]
+ ],
+ [
+  "ReadOnly",
+  "Intentar cambiar Fase a Aprobado",
+  "Ejecutá la modificación y después la consulta. Mostrá las dos salidas juntas.",
+  "La escritura falla por bloqueo y la consulta sigue mostrando Revisado. Si ves RequestDisallowedByPolicy, revisá la regla de etiquetas.",
+  "PowerShell",
+  [
+   "az network nsg update -g $rg09 -n $nsg09 --set tags.Fase=Aprobado --query tags -o json",
+   "az network nsg show -g $rg09 -n $nsg09 --query \"{Nombre:name,Fase:tags.Fase,CentroCosto:tags.CentroCosto}\" -o table"
+  ]
+ ],
+ [
+  "Restauración",
+  "Retirar solo ReadOnly y repetir",
+  "Quitá el bloqueo de lectura creado en el paso 6. Volvé a ejecutar exactamente la modificación anterior.",
+  "Fase cambia a Aprobado. CanNotDelete sigue protegiendo el recurso.",
+  "PowerShell",
+  [
+   "az lock delete --name sc500-09-lectura --resource-group $rg09 --resource-type $tipo09 --resource-name $nsg09",
+   "az network nsg update -g $rg09 -n $nsg09 --set tags.Fase=Aprobado --query tags -o json"
+  ]
+ ],
+ [
+  "Restauración",
+  "Retirar CanNotDelete y verificar",
+  "Retirá únicamente el bloqueo de borrado de esta práctica. No elimines protecciones heredadas ni de otros equipos.",
+  "La lista de bloqueos propios de esta demo queda vacía. El recurso sigue existiendo.",
+  "PowerShell",
+  [
+   "az lock delete --name sc500-09-delete --resource-group $rg09 --resource-type $tipo09 --resource-name $nsg09",
+   "az lock list --resource-group $rg09 --resource-type $tipo09 --resource-name $nsg09 --query \"[?starts_with(name, 'sc500-09-')].{Nombre:name,Nivel:level}\" -o json"
+  ]
+ ]
+]
+const key='sc500-locks09-templates', boxes=[], groups=[...new Set(steps.map(s=>s[0]))]
+let done=[]
+try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function update(){
+let n=boxes.filter(b=>b.checked).length
+score.textContent=n+' de '+steps.length+' pasos · '+Math.round(n*100/steps.length)+'%'
+bar.max=steps.length;bar.value=n
+try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch{note.textContent='Progreso temporal. Almacenamiento bloqueado.'}
+}
+groups.forEach((g,i)=>{
+let b=document.createElement('button');b.textContent=(i+1)+' · '+g;b.onclick=()=>document.getElementById('s'+steps.findIndex(s=>s[0]==g)).scrollIntoView();document.querySelector('nav').append(b)})
+steps.forEach(([g,title,tip,result,terminal,commands],i)=>{
+let a=document.createElement('article');a.id='s'+i
+a.innerHTML='<small>'+g+' · '+terminal+'</small><p><label><input type="checkbox">'+(i+1)+'. '+title+'</label></p><p>'+tip+'</p>'
+let c=a.querySelector('input');c.checked=!!done[i];c.onchange=update;boxes.push(c)
+commands.forEach((cmd,j)=>{let p=document.createElement('pre'),b=document.createElement('button');p.textContent=cmd;b.textContent='Copiar · '+terminal+(commands.length>1?' · '+(j+1):'');b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado ✓'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Presioná Ctrl+C'}};let expected=document.createElement('p');expected.innerHTML='<b>Resultado esperado</b> · '+result;a.append(b,p);if(j===commands.length-1)a.append(expected)})
+if(!commands.length){let p=document.createElement('p');p.textContent=result;a.append(p)}
+cards.append(a)})
+next.onclick=()=>boxes.find(b=>!b.checked)?.closest('article').scrollIntoView()
+reset.onclick=()=>{if(confirm('¿Borrar las marcas de esta clase?')){boxes.forEach(b=>b.checked=false);update()}}
+update()
+</script></html>
