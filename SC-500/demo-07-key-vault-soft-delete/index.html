@@ -1,0 +1,110 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-500 · Soft Delete y Purge Protection</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5fa;color:#142741;font:16px/1.55 system-ui}header{background:#102641;color:white;padding:38px 6%}main,section{max-width:1080px;margin:auto}small,b{color:#08756d;font-weight:700}header small{color:#71e2d1;letter-spacing:2px}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:16px 0}main{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:24px 12px}aside{position:sticky;top:14px;align-self:start}article,aside,details{background:white;border:1px solid #dae3ef;border-radius:16px;padding:20px;margin-bottom:16px;min-width:0}div{min-width:0}button,summary,label{cursor:pointer}button{background:#e7f0f7;color:#123651;border:none;border-radius:8px;font:600 14px system-ui;padding:10px;margin:3px}button:hover,.active{background:#08756d;color:white}nav button{width:100%;margin:3px 0;text-align:left}progress{width:100%;accent-color:#09887e}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#102641;color:#ccf6f2;border-radius:10px;font:14px/1.6 monospace}input{accent-color:#08756d;width:21px;height:21px;vertical-align:middle;margin-right:10px}label{font-weight:700;font-size:19px}article:has(:checked){background:#edfdf7}article{scroll-margin:16px}p{margin:10px 0}summary{font-weight:700}@media(max-width:760px){main{display:block}aside{position:static}}
+</style>
+<header><section><small>SC-500　 /　 DEMO 07　 /　 KEY VAULT</small><h1>Recuperar un secreto eliminado</h1>Un administrador borró por error la contraseña del ERP. ¿Podemos recuperarla sin volver a escribirla?<p>Diapositiva 14 · 10–12 min · PowerShell</p></section></header>
+<main><aside><b id="score"></b><progress id="bar"></progress><nav></nav><button id="next">Ir al pendiente ↓</button><button id="reset">Reiniciar</button><p id="note">Marcado manual en este navegador. Copiar no ejecuta ni marca el paso.</p></aside><div>
+<details open><summary>Antes de empezar · Azure CLI</summary><p>Usá una bóveda de laboratorio en Azure público con permisos para crear, consultar, eliminar y recuperar secretos. Iniciá sesión con az login si hace falta.</p><p>Copiá únicamente los bloques con el botón. No pegues el prompt PS ni los resultados. Reiniciar las marcas solo borra el avance local.</p></details><div id="cards"></div><a href="https://learn.microsoft.com/es-es/azure/key-vault/general/soft-delete-overview">Microsoft Learn · Eliminación temporal</a></div></main><script>
+const steps=[
+ [
+  "Preparación",
+  "Revisar las protecciones",
+  "Ingresá el nombre de la bóveda de laboratorio. Verificá la suscripción y el grupo antes de continuar.",
+  "Confirmá SoftDelete true y anotá los días de retención. Un valor null en PurgeProtection indica que la protección contra purga no está habilitada.",
+  "PowerShell",
+  [
+   "$kv = Read-Host 'Nombre de la bóveda de laboratorio'\naz account show --query \"{Suscripcion:name,ID:id}\" -o table\naz keyvault show --name $kv --query \"{Nombre:name,Grupo:resourceGroup,SoftDelete:properties.enableSoftDelete,PurgeProtection:properties.enablePurgeProtection,Retencion:properties.softDeleteRetentionInDays}\" -o json"
+  ]
+ ],
+ [
+  "Preparación",
+  "Crear el secreto de prueba",
+  "El bloque usa un nombre único para evitar eliminar versiones anteriores de Demo-Recuperacion. Conservá la misma sesión hasta terminar.",
+  "Una URL con el nombre y la versión. El bloque conserva ese ID para comprobar la recuperación.",
+  "PowerShell",
+  [
+   "$bovedaDemo = $kv\n$nombreDemo = 'Demo-Recuperacion-' + [guid]::NewGuid().ToString('N').Substring(0,8)\n$valorDemo = 'Password-Recuperacion-2026'\n$idDemo = az keyvault secret set --vault-name $bovedaDemo --name $nombreDemo --value $valorDemo --query id -o tsv\nif ($LASTEXITCODE -ne 0 -or !$idDemo) { throw 'No se pudo crear el secreto. Detenete aquí.' }\n$idDemo"
+  ]
+ ],
+ [
+  "Eliminación",
+  "Simular el borrado accidental",
+  "Preguntá qué pasará cuando el ERP vuelva a pedir la contraseña. Revisá el destino antes de escribir SI. El borrado temporal afecta todas las versiones de ese nombre.",
+  "El secreto de prueba queda eliminado temporalmente. Si cancelás, no avances al paso 4.",
+  "PowerShell",
+  [
+   "if (!$idDemo -or $nombreDemo -notmatch '^Demo-Recuperacion-[a-f0-9]{8}$' -or $idDemo -notlike \"https://$bovedaDemo.vault.azure.net/secrets/$nombreDemo/*\") { throw 'Revisá los pasos 1 y 2' }\nif ((Read-Host \"¿Eliminar temporalmente $nombreDemo en $bovedaDemo? Escribí SI\") -eq 'SI') {\n    az keyvault secret delete --vault-name $bovedaDemo --name $nombreDemo --output table\n}"
+  ]
+ ],
+ [
+  "Eliminación",
+  "Comprobar la interrupción",
+  "Como un archivo enviado a la papelera, el secreto desaparece de su ubicación habitual.",
+  "SecretNotFound. Marcá el paso si aparece ese error. Si aún devuelve el ID, esperá unos segundos y repetí. Un 403 indica que hay que revisar el acceso.",
+  "PowerShell",
+  [
+   "az keyvault secret show --vault-name $bovedaDemo --name $nombreDemo --query id -o tsv"
+  ]
+ ],
+ [
+  "Eliminación",
+  "Consultar la papelera",
+  "Compará la fecha de eliminación con la fecha programada de purga. ¿Cuánto tiempo tenemos para restaurarlo?",
+  "Aparece únicamente el secreto de la práctica. Sin protección contra purga, alguien autorizado puede purgarlo antes de la fecha indicada.",
+  "PowerShell",
+  [
+   "az keyvault secret list-deleted --vault-name $bovedaDemo --query \"[?name=='$nombreDemo'].{Secreto:name,Eliminado:deletedDate,PurgaProgramada:scheduledPurgeDate}\" -o table"
+  ]
+ ],
+ [
+  "Recuperación",
+  "Restaurar el secreto",
+  "¿Necesitamos conocer la contraseña para recuperarla? Observá qué parámetros recibe el comando.",
+  "La operación de recuperación devuelve el identificador. Puede tardar unos segundos en volver a estar disponible.",
+  "PowerShell",
+  [
+   "az keyvault secret recover --vault-name $bovedaDemo --name $nombreDemo --query id -o tsv"
+  ]
+ ],
+ [
+  "Recuperación",
+  "Comparar el valor y la versión",
+  "Comprobá que vuelve la misma versión y que coincide el valor ficticio sin proyectar la contraseña.",
+  "MismaVersion y MismoValor deben ser True. Si aparece SecretNotFound, esperá unos segundos y repetí solo esta consulta.",
+  "PowerShell",
+  [
+   "$restaurado = az keyvault secret show --vault-name $bovedaDemo --name $nombreDemo -o json | ConvertFrom-Json\nif (!$restaurado.id -or !$idDemo) { throw 'Revisá la recuperación y la sesión' }\n[pscustomobject]@{ MismaVersion = ($restaurado.id -eq $idDemo); MismoValor = ($restaurado.value -ceq $valorDemo) }"
+  ]
+ ],
+ [
+  "Cierre",
+  "¿Por qué el candado es irreversible?",
+  "Volvé al resultado del paso 1. Soft Delete es la papelera. Purge Protection le pone un candado temporizado. Si alguien con permisos pudiera quitarlo, una cuenta administrativa comprometida podría hacerlo también.",
+  "Se puede eliminar temporalmente y recuperar. Con la protección activa nadie puede purgar antes del vencimiento ni desactivar la protección. En esta demo solo explicamos el control. La bóveda conserva su configuración y el secreto de prueba queda restaurado.",
+  "Explicación",
+  []
+ ]
+]
+const key='sc500-kv03-templates', boxes=[], groups=[...new Set(steps.map(s=>s[0]))]
+let done=[]
+try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function update(){
+let n=boxes.filter(b=>b.checked).length
+score.textContent=n+' de '+steps.length+' pasos · '+Math.round(n*100/steps.length)+'%'
+bar.max=steps.length;bar.value=n
+try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch{note.textContent='Progreso temporal. Almacenamiento bloqueado.'}
+}
+groups.forEach((g,i)=>{
+let b=document.createElement('button');b.textContent=(i+1)+' · '+g;b.onclick=()=>document.getElementById('s'+steps.findIndex(s=>s[0]==g)).scrollIntoView();document.querySelector('nav').append(b)})
+steps.forEach(([g,title,tip,result,terminal,commands],i)=>{
+let a=document.createElement('article');a.id='s'+i
+a.innerHTML='<small>'+g+' · '+terminal+'</small><p><label><input type="checkbox">'+(i+1)+'. '+title+'</label></p><p>'+tip+'</p>'
+let c=a.querySelector('input');c.checked=!!done[i];c.onchange=update;boxes.push(c)
+commands.forEach((cmd,j)=>{let p=document.createElement('pre'),b=document.createElement('button');p.textContent=cmd;b.textContent='Copiar · '+terminal+(commands.length>1?' · '+(j+1):'');b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado ✓'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Presioná Ctrl+C'}};let expected=document.createElement('p');expected.innerHTML='<b>Resultado esperado</b> · '+result;a.append(b,p);if(j===commands.length-1)a.append(expected)})
+if(!commands.length){let p=document.createElement('p');p.textContent=result;a.append(p)}
+cards.append(a)})
+next.onclick=()=>boxes.find(b=>!b.checked)?.closest('article').scrollIntoView()
+reset.onclick=()=>{if(confirm('¿Borrar las marcas de esta clase?')){boxes.forEach(b=>b.checked=false);update()}}
+update()
+</script></html>
