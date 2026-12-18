@@ -51,7 +51,7 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 03.1 Alta masiva de identidades | Disponible; operaciones base verificadas | [Guía y scripts](lab-03/template/demo-01-onboarding/README.md) |
 | 03.2 Grupos de seguridad y errores | Disponible; operaciones base verificadas | [Guía y scripts](lab-03/template/demo-02-grupos-errores/README.md) |
 | 03.3 Contactos externos e invitados B2B | Híbrido; invitación no confirmada | [Guía y scripts](lab-03/template/demo-03-contactos-b2b/README.md) |
-| 03.4 Unidades administrativas | Pendiente | — |
+| 03.4 Unidades administrativas y Helpdesk | Disponible; alcance, prueba y reinicio verificados | [Guía y scripts](lab-03/template/demo-04-unidades-administrativas/README.md) |
 | 03.5 PIM | Pendiente | — |
 
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
