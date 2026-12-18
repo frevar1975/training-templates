@@ -10,6 +10,8 @@ Clona o actualiza el repositorio, abre esta carpeta en PowerShell y ejecuta:
 Start-Process .\index.html
 ```
 
+En el panel, introduce el dominio de Microsoft 365 y selecciona **Aplicar tenant**. El valor se traslada a los comandos de todos los demos mediante la navegación local; cuando el navegador lo admite, se conserva en su almacenamiento local. No ingreses contraseñas ni publiques dominios reales en el repositorio.
+
 El índice central permite seleccionar los demos disponibles y abrirlos dentro del mismo panel. No requiere servidor local; para ejecutar comandos de Microsoft Graph necesitas conectividad y un entorno autorizado de práctica.
 
 ## Demos del Lab 0
