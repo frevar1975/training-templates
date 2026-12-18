@@ -18,7 +18,7 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 |---|---|---|
 | 00.1 Diagnóstico y licencias | Disponible | [Guía y scripts](lab-00/template/demo-01-licencias/README.md) |
 | 00.2 Usuarios y grupos | Disponible | [Guía y scripts](lab-00/template/demo-02-identidades/README.md) |
-| 00.3 Roles administrativos | Pendiente | — |
+| 00.3 Roles administrativos | Disponible | [Guía y scripts](lab-00/template/demo-03-roles/README.md) |
 | 00.4 SharePoint Online | Pendiente | — |
 | 00.5 Auditoría con Purview | Pendiente | — |
 
