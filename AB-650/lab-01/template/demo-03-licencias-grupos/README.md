@@ -1,0 +1,107 @@
+# AB-650 · Demo 01.3 — Licencias por grupos
+
+Plantilla maestra reutilizable.
+
+## Objetivo
+
+Demostrar, con identidades y grupos dedicados, que la asignación de licencias por grupo no se hereda a través de grupos anidados. Diagnosticar el resultado, resolverlo asignando E5 al grupo directo y retirar únicamente las asignaciones de prueba para repetir la clase.
+
+## Requisitos y protección
+
+- Tenant de pruebas autorizado, Windows PowerShell 5.1, Microsoft Graph PowerShell: Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Groups y Microsoft.Graph.Identity.DirectoryManagement. Verifica los términos y la elegibilidad de la suscripción E5 Developer; no presupongas que cubre licencias generales de aula.
+- SKU DEVELOPERPACK_E5 con dos unidades libres al comenzar. El consumo agregado puede cambiar por otras actividades autorizadas del tenant. No se retiran licencias a otros usuarios para conseguir capacidad.
+- Identidad administrativa autorizada para cada etapa: lectura de organización, usuarios y grupos; en Setup, creación de usuarios y grupos mediante User.ReadWrite.All y Group.ReadWrite.All; para Prepare/Remediate/Reset, LicenseAssignment.ReadWrite.All. El permiso delegado no sustituye los roles de autorización de Entra/Microsoft 365.
+- Se emplean grupos de seguridad estáticos, no habilitados para correo y no asignables a roles. Las cuentas son ficticias y están bloqueadas para inicio de sesión. No se conceden roles administrativos.
+- Ubicación de uso de ejemplo US, coherente con un escenario ficticio; si se utiliza otra ubicación autorizada, conserva el mismo valor de -UsageLocation en todas las etapas. Nunca alteres ubicación de usuarios ajenos para sortear restricciones.
+- Ante colisiones, membresías inesperadas, cuentas activas, licencias ajenas o estados ambiguos, detén el ejercicio y revisa manualmente. No adaptes los controles para autorizar grupos de producción.
+
+## Recursos ficticios dedicados
+
+| Recurso | Identificador de ejemplo |
+|---|---|
+| Usuario bloqueado directo | ab650-lic-direct |
+| Usuario bloqueado anidado | ab650-lic-nested |
+| Grupo de seguridad Parent | AB650-Lic-Demo-Parent |
+| Grupo de seguridad Child | AB650-Lic-Demo-Child |
+
+Parent contiene Direct y Child; Child contiene Nested. El marcador de descripción de los grupos es AB650 Lab 1 - Licenciamiento reproducible. No se cambian usuarios existentes que no coincidan con el escenario. Los nombres son ficticios y no incluyen ningún dominio real. El script consulta siempre los IDs en el tenant configurado.
+
+## Abrir la página y ejecutar
+
+Desde la carpeta de esta demo:
+
+```powershell
+Start-Process .\index.html
+```
+
+El index central transmite el dominio al abrir la guía. Cada comando se ejecuta únicamente por acción del instructor en PowerShell.
+
+```powershell
+$tenant = "TU-TENANT.onmicrosoft.com"
+
+Get-Module -ListAvailable -Name Microsoft.Graph.Authentication,Microsoft.Graph.Users,Microsoft.Graph.Groups,Microsoft.Graph.Identity.DirectoryManagement |
+    Select-Object Name,Version
+
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage Inspect
+```
+
+Si falta algún módulo, instala únicamente ese módulo con Install-Module -Scope CurrentUser. La etapa Inspect muestra la capacidad real y existencia de las identidades/grupos sin modificarlos.
+
+### Preparación inicial (una vez)
+
+```powershell
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage Setup -Confirm
+```
+
+Confirma el cambio solo si son los recursos de prueba previstos. Setup comprueba los recursos existentes antes de completar los faltantes; crea contraseñas aleatorias para cuentas bloqueadas y no las registra. Valida las membresías y no asigna ninguna licencia. Si se interrumpe o un recurso todavía no se propaga, repite Inspect antes de continuar. Si ya tienes la estructura preparada sin licencias, no es necesario recrearla.
+
+### Ciclo por clase
+
+```powershell
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage Prepare -Confirm
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage Detect
+```
+
+Prepare asigna E5 solo a Parent. Detect confirma el problema únicamente cuando Direct tiene E5 Active desde Parent y Nested no tiene E5 ni asignaciones. Si dice PENDIENTE/REVISAR, revisa el estado y errores, espera y vuelve a ejecutar Detect. No repitas Prepare para acelerar el procesamiento.
+
+```powershell
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage Remediate -Confirm
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage Validate
+```
+
+Remediate solicita E5 para Child solo tras confirmar el diagnóstico. Validate comprueba ambos usuarios, sus orígenes respectivos y estado activo sin errores. La estructura de grupos no cambia. Si aparece un estado pendiente, vuelve a consultar Validate.
+
+```powershell
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage Reset -Confirm
+.\scripts\Invoke-GroupLicensingDemo.ps1 -TenantDomain $tenant -Stage ResetCheck
+```
+
+Reset confirma y retira E5 exclusivamente de los dos grupos identificados; no elimina identidades ni membresías. ResetCheck requiere ausencia de licencias y estados pendientes de los recursos de prueba; verifica capacidad sin exigir un número global fijo. Si la retirada aún se procesa, vuelve a consultar. Si quedan estados inesperados, investiga manualmente. No cambies asignaciones de otros usuarios. El siguiente curso comienza en Prepare solamente cuando ResetCheck sea satisfactorio.
+
+## Resultados esperados (escenarios didácticos)
+
+| Etapa | Parent | Child | Direct | Nested |
+|---|---|---|---|---|
+| Setup / Reset confirmado | Sin E5 | Sin E5 | Sin E5 | Sin E5 |
+| Detect confirmado | E5 | Sin E5 | E5 desde Parent | Sin E5 |
+| Validate confirmado | E5 | E5 | E5 desde Parent | E5 desde Child |
+
+No se trata de licencias directas. El campo assignedByGroup permite comprobar el origen. Que el grupo muestre E5 asignada no garantiza la disponibilidad inmediata para sus miembros: la solicitud se procesa de forma asíncrona. Los estados QueuedForProcessing, ProcessingInProgress y ProcessingComplete describen el procesamiento; el estado individual Active y el error None o vacío confirman la asignación esperada.
+
+## Verificación visual y solución de problemas
+
+- En Microsoft 365 Admin Center, Billing > Licenses, revisa las asignaciones al grupo. En Users > Active users, revisa solo las dos identidades ficticias.
+- Si una consulta no devuelve Id, inclúyelo explícitamente en -Property y verifica que coincida con el identificador utilizado en la solicitud; nunca emplees un ID vacío.
+- Si la asignación o retirada está pendiente, espera y consulta la etapa de validación. No asignes directamente al usuario ni elimines la cuenta para liberar una licencia heredada.
+- Si se presenta un error, documenta LicenseAssignmentStates: estado, error y origen. Si hay otros miembros o discrepancias, detén el script; no se deben ajustar las membresías de grupos ajenos.
+- El script integrado requiere validación en el entorno de destino. Los diagramas ilustran los escenarios previstos y no contienen datos de ningún tenant real.
+
+## Documentación oficial
+
+- [Asignación de licencias basada en grupos y limitaciones](https://learn.microsoft.com/en-us/entra/fundamentals/concept-group-based-licensing)
+- [Asignar licencias a un grupo con Microsoft Graph](https://learn.microsoft.com/graph/api/group-assignlicense)
+- [licenseAssignmentState: origen y errores](https://learn.microsoft.com/graph/api/resources/licenseassignmentstate)
+- [Microsoft Graph PowerShell: Set-MgGroupLicense](https://learn.microsoft.com/powershell/module/microsoft.graph.groups/set-mggrouplicense)
+- [Lab 1 oficial de AB-650](https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/01-operate-microsoft-365-tenant.html)
+
+Adaptación del laboratorio oficial a un entorno de prueba E5 Developer; no se comprueban ni afirman entitlements de Copilot, Agent 365 o E7 inexistentes.
