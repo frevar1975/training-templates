@@ -52,6 +52,6 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 03.2 Grupos de seguridad y errores | Disponible; operaciones base verificadas | [Guía y scripts](lab-03/template/demo-02-grupos-errores/README.md) |
 | 03.3 Contactos externos e invitados B2B | Híbrido; invitación no confirmada | [Guía y scripts](lab-03/template/demo-03-contactos-b2b/README.md) |
 | 03.4 Unidades administrativas y Helpdesk | Disponible; alcance, prueba y reinicio verificados | [Guía y scripts](lab-03/template/demo-04-unidades-administrativas/README.md) |
-| 03.5 PIM | Pendiente | — |
+| 03.5 PIM y acceso temporal | Disponible; ciclo real validado, restauración pendiente de prueba | [Guía y scripts](lab-03/template/demo-05-pim/README.md) |
 
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
