@@ -39,7 +39,7 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | Demo | Estado | Acceso |
 |---|---|---|
 | 02.1 Buzones compartidos | Disponible (configuración y apertura verificadas; entrega pendiente de confirmación) | [Guía y scripts](lab-02/template/demo-01-buzones/README.md) |
-| 02.2 Teams y canales privados | Pendiente | — |
+| 02.2 Teams y canales privados | Disponible (membresía y sitio confirmados) | [Guía y scripts](lab-02/template/demo-02-teams/README.md) |
 | 02.3 Copilot en reuniones | Pendiente | — |
 | 02.4 SharePoint y permisos excesivos | Pendiente | — |
 | 02.5 Descubrimiento de Copilot | Pendiente | — |
