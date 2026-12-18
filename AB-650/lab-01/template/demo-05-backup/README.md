@@ -1,0 +1,81 @@
+# AB-650 · Demo 01.5 — Backup y recuperación
+
+Plantilla maestra reutilizable.
+
+## Objetivo
+
+Entender los requisitos reales de Microsoft 365 Backup y planificar una recuperación selectiva. Simular localmente un documento financiero sobrescrito después de un punto de recuperación, recuperar solo ese documento y verificar que se preserva una actualización válida de otro archivo.
+
+## Requisitos y límites
+
+- Windows PowerShell 5.1. No se requieren módulos Graph, credenciales ni suscripción Azure para ejecutar la simulación local.
+- Para la inspección visual, usa un tenant autorizado y un usuario con los permisos de lectura apropiados.
+- **No crear ni conectar una política de facturación, activar Backup, configurar protección ni efectuar restauraciones reales.** Microsoft 365 Backup se ofrece con facturación de pago por consumo; no se presupone incluido en E5. El ejercicio no genera consumo.
+- La simulación es un conjunto de archivos ficticios en LocalAppData. No equivale a Microsoft 365 Backup ni garantiza características, seguridad, retención, frecuencia o rendimiento del servicio real.
+- No uses ni publiques datos de producción, URLs de informes, identificadores de tenant ni credenciales.
+
+## Abrir la guía interactiva
+
+Desde esta carpeta:
+
+```powershell
+Start-Process .\index.html
+```
+
+El index central transmite el dominio como referencia para la inspección; la simulación local no usa el tenant. La guía incluye el paso a paso con botones para copiar comandos.
+
+## Inspeccionar los requisitos reales
+
+En [Microsoft 365 Admin Center](https://admin.cloud.microsoft/), navega a Settings > Microsoft 365 Backup. Consulta el estado y los requisitos de configuración, incluido el vínculo con una política de facturación de Azure. La pantalla varía por rol o estado del tenant. Detente antes de conectar cualquier política o proteger contenidos. No modifiques políticas existentes.
+
+## Simulación reutilizable
+
+```powershell
+.\scripts\Invoke-BackupRecoveryDemo.ps1
+```
+
+El script se ejecuta localmente y genera una carpeta única en %LOCALAPPDATA%\AB650\BackupDemo con dos subcarpetas (Produccion y Backup). No utiliza ninguna API de Microsoft 365 ni Azure y no elimina archivos anteriores. Cada ejecución crea una nueva carpeta con datos ficticios. Para una ejecución docente paso a paso, usa los siete pasos de index.html.
+
+### Escenario esperado
+
+| Momento | Finanzas | Inventario |
+|---|---:|---:|
+| Punto de recuperación ficticio | 100000 | 150 |
+| Modificación incorrecta y actualización legítima | 0 | 180 |
+| Recuperación selectiva simulada | 100000 | 180 |
+
+Los valores son ficticios y no representan dinero ni información real. Al restaurar solo Finanzas.txt, Inventario conserva su modificación legítima. Si se restauraran ambos archivos desde el punto anterior, Inventario perdería su actualización. El ejercicio no realiza esa restauración completa.
+
+### Validación
+
+Se comprueba SHA256:
+
+- FinanzasRecuperado: True (contenido idéntico a la copia).
+- InventarioConservado: True (contenido idéntico al estado actualizado, no al backup).
+- CopiasLocalesIntactas: True (ambas copias se mantienen sin cambios).
+
+Los dos primeros controles se practicaron manualmente; el script reúne los pasos y añade el tercero. Si algo falla, revisa la carpeta aislada; no alteres otros archivos ni borres información. Ejecuta nuevamente para repetir con datos y carpeta nuevos.
+
+## Conceptos para la clase
+
+- **RPO**: objetivo de punto de recuperación, es decir, la pérdida temporal de datos que el negocio tolera.
+- **RTO**: objetivo de tiempo de recuperación, es decir, el tiempo de indisponibilidad tolerable.
+- **Granular frente a completa**: selecciona el alcance mínimo que permita recuperar el dato afectado. En el escenario se evita revertir otros cambios posteriores.
+- **Integridad y aceptación**: verificar el hash apoya la comprobación de identidad de contenido. En un caso real valida también datos de negocio, permisos, dependencias y aceptación por el propietario.
+- **Microsoft 365 Backup real**: para la recuperación granular de SharePoint, consulta la documentación vigente. La opción Selected content only requiere el rol SharePoint Backup Admin y un sitio protegido con un punto de restauración dentro de los últimos 14 días; para puntos más antiguos, la documentación indica restauración completa del sitio. Este ejercicio no demuestra la disponibilidad real del servicio ni simula plazos o compromisos de SLA.
+
+## Solución de problemas
+
+- Si no aparece Microsoft 365 Backup, revisa el rol y la disponibilidad del servicio. No habilites facturación para completar esta demo.
+- Si faltan variables de la práctica manual, inicia el paso 3 en una nueva carpeta o usa el script integrado.
+- Si la validación devuelve False, no declares recuperación exitosa: revisa las rutas de la ejecución, origen de la copia y contenido.
+- El script integrado y la apariencia de la página requieren una prueba en el equipo de destino.
+
+## Documentación oficial
+
+- [Configurar Microsoft 365 Backup](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-setup)
+- [Modelo de precios de Microsoft 365 Backup](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-pricing)
+- [Restaurar datos en Microsoft 365 Backup](https://learn.microsoft.com/es-es/microsoft-365/backup/backup-restore-data)
+- [Lab 1 oficial de AB-650](https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/01-operate-microsoft-365-tenant.html)
+
+**Adaptación docente:** se inspecciona la interfaz real y se ejecuta una simulación local de planificación y aceptación; no se configura facturación ni se realizan copias o restauraciones mediante Microsoft 365 Backup.
