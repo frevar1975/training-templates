@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AB-650 · Demo 01.5 — Backup y recuperación</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#172b40;font:15px/1.55 system-ui,Segoe UI,sans-serif}header{background:#112d49;color:white;padding:26px max(4vw,18px);border-bottom:4px solid #3288df}header small{color:#a0ccf8;font-weight:700;letter-spacing:.06em;text-transform:uppercase}h1{font-size:clamp(26px,4vw,41px);line-height:1.13;margin:7px 0 10px;letter-spacing:-.03em}header p{color:#d9e8f5;margin:0}.layout{display:grid;grid-template-columns:226px minmax(0,1fr);gap:22px;max-width:1300px;padding:24px;margin:auto}aside{position:sticky;top:12px;align-self:start;background:#fff;border:1px solid #d9e3eb;padding:15px;border-radius:12px}progress{width:100%;height:12px;accent-color:#168451}nav{display:grid;gap:4px;margin:12px 0}nav a{color:#245e95;text-decoration:none;font-size:13px;padding:6px 2px}nav a:hover{text-decoration:underline}.step,.intro{background:white;border:1px solid #d9e3eb;border-radius:14px;margin-bottom:15px;padding:20px;scroll-margin-top:12px}.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.n{background:#e4f0ff;color:#165aa9;padding:9px 13px;border-radius:9px;font-weight:800}.head h2,.intro h2{font-size:20px;margin:0;letter-spacing:-.02em}.head label{margin-left:auto;background:#f0f5f9;padding:5px 8px;border-radius:6px;display:flex;align-items:center;gap:6px;font-size:13px}.head input{accent-color:#157e51;width:16px;height:16px}.cmd{background:#10283c;color:#e0ecf8;border-radius:9px;overflow:hidden}.bar{background:#193c59;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px}button{cursor:pointer;border:1px solid #b9cde2;background:white;border-radius:6px;padding:6px 10px;color:#184d80;font-weight:650}button:hover{background:#e9f3fe}pre{overflow:auto;padding:15px;margin:0;font:13px/1.55 Consolas,monospace}.note{background:#f1f6fa;padding:13px;border-radius:8px;margin-top:13px;font-size:14px}.note p{margin:5px 0 0}.done{border-left:4px solid #15834c}.warning{background:#fff3d9;padding:12px;border-left:4px solid #c48013;border-radius:5px}a{color:#165cae}.small{font-size:13px;color:#53677a}.flow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:15px 0}.flow span{padding:9px 12px;background:#e9f1fb;border-radius:8px;font-weight:650}.reset{width:100%}@media(max-width:750px){.layout{grid-template-columns:1fr;padding:12px;gap:12px}aside{position:static}nav{grid-template-columns:1fr 1fr}.head label{margin-left:0}.step,.intro{padding:15px}}@media print{aside,.copy,.head label{display:none}.layout{display:block}.cmd{background:white;color:inherit}pre{white-space:pre-wrap}.bar{background:#e3e9ef;color:#172b40}}
+</style><style>.tenant-panel{background:#fff;border:1px solid #d9e3ed;border-radius:12px;padding:16px 20px;margin:0 0 16px}.tenant-panel h2{font-size:19px;margin:0 0 5px}.tenant-panel p{font-size:13px;color:#54677d;margin:7px 0 0}.tenant-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.tenant-field{flex:1;min-width:200px;max-width:480px}.tenant-field label{display:block;font-weight:650;margin:6px 0}.tenant-field input{width:100%;padding:9px 11px;border:1px solid #b8c9dc;border-radius:7px;font:inherit;background:white;color:#132b43}.tenant-panel button{background:#1761b5;color:white;border:1px solid #1761b5;border-radius:7px;padding:9px 15px;font-weight:650;cursor:pointer}.tenant-panel button:hover{background:#114a8c}</style><style id="ab650-visual-style">
+.abv{margin:0 0 18px;padding:20px 22px 16px;background:#fff;border:1px solid #d8e4f0;border-radius:13px;box-shadow:0 2px 8px #1836530a;overflow:hidden;min-width:0;color:#172b40}
+.abv figcaption{font-size:20px;font-weight:750;letter-spacing:-.02em;line-height:1.3;margin:0 0 16px}
+.abv .abv-sub{font-size:13px;color:#53677a;line-height:1.45;margin:12px 0 0}
+.abv .abv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:stretch}
+.abv .abv-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.abv .abv-chain{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);gap:6px;align-items:center}
+.abv .abv-pair{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:10px;align-items:stretch}
+.abv .abv-arrow{font-size:24px;line-height:1;color:#4878ad;font-weight:800;text-align:center;align-self:center}
+.abv .abv-card{min-width:0;padding:14px 15px;border:1px solid #d9e5f2;border-radius:11px;background:#f6f9fd;display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.abv .abv-card.abv-good{background:#edf9f2;border-color:#addbc2}
+.abv .abv-card.abv-bad{background:#fff3f3;border-color:#efc0c0}
+.abv .abv-card.abv-wait{background:#fff8e9;border-color:#ead39c}
+.abv .abv-status{display:inline-flex;align-self:flex-start;border-radius:20px;padding:4px 8px;background:#e4effc;color:#1e5086;font-size:11px;line-height:1.25;font-weight:750}
+.abv .abv-good .abv-status{background:#d2efdd;color:#17623c}
+.abv .abv-bad .abv-status{background:#f8dada;color:#962c2c}
+.abv .abv-wait .abv-status{background:#f4e6ba;color:#795b17}
+.abv .abv-card h3{font-size:16px;line-height:1.3;letter-spacing:-.01em;margin:0;color:#172b40}
+.abv .abv-card p{font-size:13px;color:#4b6178;line-height:1.5;margin:0}
+.abv .abv-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#dbeafb;color:#195d9e;font:800 19px/1 system-ui,sans-serif}
+.abv .abv-good .abv-icon{background:#d2efdd;color:#17623c}
+.abv .abv-bad .abv-icon{background:#f8dada;color:#962c2c}
+.abv .abv-wait .abv-icon{background:#f4e6ba;color:#795b17}
+.abv .abv-card code{display:block;background:#fff;border:1px solid #d9e4ef;padding:8px;border-radius:7px;font:12px/1.5 Consolas,monospace;color:#193b60;white-space:normal;overflow-wrap:anywhere}
+.abv .abv-line{font-size:13px;font-weight:650;padding:8px 0;color:#305e8e;display:flex;align-items:center;gap:10px}
+.abv .abv-line:before,.abv .abv-line:after{content:'';height:1px;background:#dce6ef;flex:1}
+.abv .abv-tree{list-style:none;margin:0;padding:0;font:13px/1.5 Consolas,monospace;color:#294967}
+.abv .abv-tree ul{list-style:none;margin:6px 0 0 7px;padding:0 0 0 13px;border-left:2px solid #bfd2e5}
+.abv .abv-tree li{position:relative;padding:3px 0 3px 4px;overflow-wrap:anywhere}
+.abv .abv-tree ul>li:before{content:'';position:absolute;left:-13px;top:13px;width:12px;border-top:2px solid #bfd2e5}
+.abv .abv-tree strong{color:#17623c}
+.abv .abv-row{display:flex;align-items:flex-start;gap:9px;padding:8px;background:#fff;border:1px solid #dae5ef;border-radius:7px;font-size:13px;color:#26445e}
+.abv .abv-row .abv-mark{font-weight:750;flex:0 0 auto}
+.abv .abv-tag{font-size:12px;font-weight:650;color:#355773}
+@media(max-width:760px){.abv{padding:16px 14px}.abv .abv-grid,.abv .abv-three,.abv .abv-chain,.abv .abv-pair{grid-template-columns:1fr}.abv .abv-arrow{transform:rotate(90deg);padding:2px 0}.abv figcaption{font-size:18px}}
+@media print{.abv{break-inside:avoid;box-shadow:none}.abv .abv-card{break-inside:avoid}}
+</style><style>
+.abv .arch{padding:13px;background:#f7f9fc;border:1px solid #dce6ef;border-radius:12px;min-width:0}
+.abv .arch h3{font-size:16px;line-height:1.3;margin:0 0 12px}
+.abv .arch-main{border:1px solid #9dbbe0;background:#e4effd;border-radius:9px;padding:10px;text-align:center;display:grid;gap:5px;min-width:0}
+.abv .arch-main b{color:#22588b;font-size:14px;overflow-wrap:anywhere}
+.abv .arch-label{display:block;font-size:11px;padding:4px 6px;border-radius:5px;font-weight:700;line-height:1.3;background:#d3e8fc;color:#22588b}
+.abv .arch-label.good{background:#d3efdf;color:#14613b}
+.abv .arch-label.bad{background:#fae0e0;color:#932f2f}
+.abv .arch-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.abv .arch-branch{min-width:0;display:flex;align-items:stretch;flex-direction:column;text-align:center;gap:5px}
+.abv .arch-connector{font-size:17px;color:#4b79a9;font-weight:750;line-height:1.1}
+.abv .arch-kind{font-size:11px;color:#536a80;line-height:1.3}
+.abv .arch-node{padding:9px 6px;background:#fff;border:1px solid #d3dfec;border-radius:8px;display:grid;gap:6px;min-width:0}
+.abv .arch-node b{font-size:13px;color:#254968;overflow-wrap:anywhere;line-height:1.35}
+.abv .arch-node.sec{background:#e9f2fb;border-color:#a9c6e8}
+.abv .arch-node .arch-person{font:750 17px/1.2 system-ui;color:#245c91}
+.abv .arch-node .arch-kind{color:#53677a}
+@media(min-width:761px) and (max-width:1100px){.abv .arch-pair{grid-template-columns:1fr}}
+@media(max-width:370px){.abv .arch-branches{grid-template-columns:1fr}}
+</style><style>
+.abv .abv-meter{height:14px;display:flex;border-radius:8px;overflow:hidden;background:#dde7f1}
+.abv .abv-meter span{height:100%;display:block}
+.abv .abv-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.abv .abv-metric{padding:12px;border-radius:9px;background:#f2f6fa;border:1px solid #dce6f0}
+.abv .abv-metric b{display:block;font-size:27px;line-height:1.2;margin-top:4px}
+.abv .abv-metric small{display:block;color:#53667a;font-size:12px}
+.abv .abv-metric.g b{color:#187446}.abv .abv-metric.w b{color:#a46710}
+.abv .abv-matrix{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.4}
+.abv .abv-matrix th,.abv .abv-matrix td{padding:9px;vertical-align:top;border:2px solid white;overflow-wrap:anywhere}
+.abv .abv-matrix th{color:#254968;background:#e6effa;font-weight:750}
+.abv .abv-matrix td{background:#f1f6fb;color:#28465e}
+.abv .abv-matrix td.good{background:#edf9f2}.abv .abv-matrix td.warn{background:#fff6df}.abv .abv-matrix td.issue{background:#fdeeed}
+.abv .abv-branch{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.abv .abv-center{max-width:350px;margin:0 auto;text-align:center;display:grid;gap:7px}
+.abv .abv-down{font-size:20px;font-weight:800;color:#4878ad;line-height:1;text-align:center;margin:8px 0}
+.abv .abv-branch .abv-card{align-items:center;text-align:center}
+@media(max-width:500px){.abv .abv-metrics{grid-template-columns:1fr 1fr 1fr;gap:5px}.abv .abv-metric{padding:7px}.abv .abv-metric b{font-size:21px}.abv .abv-metric small{font-size:10px}.abv .abv-matrix{font-size:11px}.abv .abv-matrix td,.abv .abv-matrix th{padding:6px}.abv .abv-branch{gap:6px}}
+</style><style>
+.abv .abv-doc{padding:8px 10px;border:1px solid #dce6ef;border-radius:8px;background:#fff;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;flex-wrap:wrap}
+.abv .abv-doc span{color:#355773}
+.abv .abv-doc b{font-size:16px;color:#1d496e}
+.abv .abv-doc.bad{border-color:#edd2d2;background:#fff4f4}.abv .abv-doc.bad b{color:#a72d33}
+.abv .abv-doc.good{border-color:#b8dec6;background:#f1faf5}.abv .abv-doc.good b{color:#187348}
+.abv .abv-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.abv .abv-time{border-top:3px solid #5f8fbd;background:#f4f8fc;border-radius:8px;padding:12px 10px;display:grid;gap:7px;min-width:0}
+.abv .abv-time.bad{border-top-color:#b83a3a;background:#fff4f4}.abv .abv-time.good{border-top-color:#18804c;background:#eef9f2}
+.abv .abv-time b{font-size:14px;color:#254968;line-height:1.35}.abv .abv-time p{font-size:12px;color:#52677c;margin:0;line-height:1.45}
+@media(max-width:760px){.abv .abv-timeline{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.abv .abv-timeline{grid-template-columns:1fr}}
+</style></head><body><header><small>AB-650 · Lab 1 · Demo 01.5</small><h1>Backup y recuperación</h1><p>Inspeccionar los requisitos del servicio y practicar una recuperación selectiva de archivos ficticios sin activar facturación.</p></header><div class="layout"><aside><b>Seguimiento</b><progress id="progress" max="7" value="0"></progress><div id="status" class="small" aria-live="polite"></div><nav><a href="#s1">1. Inspeccionar Microsoft 365 Backup</a><a href="#s2">2. Identificar el límite de facturación</a><a href="#s3">3. Preparar una copia local ficticia</a><a href="#s4">4. Provocar un incidente ficticio</a><a href="#s5">5. Practicar una recuperación selectiva</a><a href="#s6">6. Validar la integridad</a><a href="#s7">7. Automatizar y repetir</a></nav><button class="reset" id="reset" type="button">Reiniciar avance</button></aside><main><section class="tenant-panel"><h2>Tenant de referencia</h2><div class="tenant-field"><label for="demoTenant">Dominio de Microsoft 365</label><input id="demoTenant" placeholder="tu-tenant.onmicrosoft.com" spellcheck="false" autocomplete="off"></div><p id="demoTenantStatus" role="status">El dominio identifica el ambiente de consulta; la simulación local no requiere autenticación.</p></section><section class="intro"><h2>Problema → recuperación → integridad</h2><p>Un documento de Finanzas fue sobrescrito incorrectamente, mientras otro empleado actualizó Inventario. El objetivo es restaurar el documento afectado sin revertir la actualización legítima.</p><div class="warning"><strong>Protección:</strong> no se activa ni se factura Microsoft 365 Backup, no se crea ninguna política de protección y no se restaura contenido real. La copia local demuestra conceptos exclusivamente. <a href="./README.md">README y documentación oficial</a>.</div></section><figure class="abv"><figcaption>Arquitectura real y límite de facturación</figcaption><div class="abv-chain"><div class="abv-card"><span class="abv-icon" aria-hidden="true">☁</span><h3>Suscripción Azure</h3><p>Requisito de facturación autorizado.</p></div><span class="abv-arrow" aria-hidden="true">→</span><div class="abv-card abv-wait"><span class="abv-icon" aria-hidden="true">!</span><span class="abv-status">Límite de la demo</span><h3>Política Pay-as-you-go</h3><p>No crear ni conectar: servicio cobrado por consumo.</p></div><span class="abv-arrow" aria-hidden="true">→</span><div class="abv-card"><span class="abv-icon" aria-hidden="true">↻</span><h3>Microsoft 365 Backup</h3><p>Protección y recuperación de SharePoint, OneDrive y Exchange.</p></div></div><p class="abv-sub">La configuración real se inspecciona. Se sustituye la activación y restauración por una simulación local, no un servicio de backup real.</p></figure><article id="s1" class="step"><div class="head"><span class="n">1</span><h2>Inspeccionar Microsoft 365 Backup</h2><label><input type="checkbox" data-step="0"> Completo</label></div><p>Abre el centro de administración y navega Settings → Microsoft 365 Backup. Revisa si el servicio está habilitado, los requisitos y los servicios protegibles. Solo se inspecciona.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>Start-Process "https://admin.cloud.microsoft/#/Settings/enhancedRestore"</code></pre></div><div class="note"><strong>Interpretación</strong><p>La página puede variar según permisos y despliegue. Verifica el estado que muestra tu tenant. No habilites el servicio ni cambies políticas.</p></div></article>
+<article id="s2" class="step"><div class="head"><span class="n">2</span><h2>Identificar el límite de facturación</h2><label><input type="checkbox" data-step="1"> Completo</label></div><p>En Setup, revisa Things to know before you start, Connect a billing policy y los siguientes pasos. Puedes consultar la página de facturación sin crear o conectar una política.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>Start-Process "https://admin.cloud.microsoft/"</code></pre></div><div class="note"><strong>Interpretación</strong><p>Microsoft 365 Backup es un servicio de pago por consumo con facturación Azure. Detente antes de configurar o conectar una política o proteger contenido. No se presupone que esté incluido en E5.</p></div></article>
+<figure class="abv"><figcaption>Seleccionar el punto y el alcance de recuperación</figcaption><div class="abv-timeline"><div class="abv-time"><b>Punto de recuperación</b><p>Finanzas e Inventario correctos.</p><div class="abv-doc "><span>Finanzas</span><b>100.000</b></div><div class="abv-doc "><span>Inventario</span><b>150</b></div></div><div class="abv-time"><b>Cambio legítimo</b><p>El inventario recibe una actualización.</p><div class="abv-doc good"><span>Inventario</span><b>180</b></div></div><div class="abv-time bad"><b>Incidente</b><p>Se sobrescribe Finanzas incorrectamente.</p><div class="abv-doc bad"><span>Finanzas</span><b>0</b></div></div><div class="abv-time good"><b>Recuperación selectiva</b><p>Se recupera Finanzas; Inventario no cambia.</p><div class="abv-doc good"><span>Finanzas</span><b>100.000</b></div><div class="abv-doc good"><span>Inventario</span><b>180</b></div></div></div><div class="abv-line">Dos objetivos de continuidad</div><div class="abv-grid"><div class="abv-card"><h3>RPO · tolerancia de pérdida de datos</h3><p>Cuánta antigüedad del punto de recuperación es aceptable para el negocio.</p></div><div class="abv-card"><h3>RTO · objetivo de tiempo de recuperación</h3><p>Cuánto tiempo puede tolerar el negocio antes de recuperar el servicio.</p></div></div><p class="abv-sub">La línea temporal representa eventos de ejemplo, no garantiza frecuencia de backups ni tiempos reales de restauración.</p></figure><article id="s3" class="step"><div class="head"><span class="n">3</span><h2>Preparar una copia local ficticia</h2><label><input type="checkbox" data-step="2"> Completo</label></div><p>Crea una carpeta única por ejecución, con dos archivos de prueba y una copia que representa un punto de recuperación.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>$demoRoot = Join-Path $env:LOCALAPPDATA ("AB650\BackupDemo\" + [Guid]::NewGuid().ToString("N"))
+$produccion = Join-Path $demoRoot "Produccion"
+$backup = Join-Path $demoRoot "Backup"
+
+New-Item -ItemType Directory -Path $produccion,$backup -Force -ErrorAction Stop | Out-Null
+
+"Presupuesto=100000" | Set-Content -LiteralPath (Join-Path $produccion "Finanzas.txt")
+"Inventario=150" | Set-Content -LiteralPath (Join-Path $produccion "Inventario.txt")
+
+$puntoRecuperacion = Get-Date
+Copy-Item -LiteralPath (Join-Path $produccion "Finanzas.txt") -Destination $backup -ErrorAction Stop
+Copy-Item -LiteralPath (Join-Path $produccion "Inventario.txt") -Destination $backup -ErrorAction Stop
+Get-ChildItem -LiteralPath $backup | Select-Object Name,Length,LastWriteTime</code></pre></div><div class="note"><strong>Interpretación</strong><p>La simulación no usa SharePoint ni Microsoft 365 Backup. Guarda los resultados en LocalAppData, fuera del repositorio.</p></div></article>
+<article id="s4" class="step"><div class="head"><span class="n">4</span><h2>Provocar un incidente ficticio</h2><label><input type="checkbox" data-step="3"> Completo</label></div><p>Modifica Finanzas con un valor incorrecto y actualiza Inventario legítimamente después del punto de recuperación. Guarda el hash de Inventario.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>"Presupuesto=0" | Set-Content -LiteralPath (Join-Path $produccion "Finanzas.txt")
+"Inventario=180" | Set-Content -LiteralPath (Join-Path $produccion "Inventario.txt")
+
+$hashInventarioActual = (Get-FileHash -LiteralPath (Join-Path $produccion "Inventario.txt") -Algorithm SHA256).Hash
+
+foreach ($archivo in @("Finanzas.txt","Inventario.txt")) {
+    [PSCustomObject]@{
+        Archivo=$archivo
+        Backup=(Get-Content -LiteralPath (Join-Path $backup $archivo))
+        Produccion=(Get-Content -LiteralPath (Join-Path $produccion $archivo))
+    }
+}</code></pre></div><div class="note"><strong>Interpretación</strong><p>No uses archivos reales. La copia contiene Finanzas=100000 e Inventario=150; el estado actual debe contener 0 y 180, respectivamente.</p></div></article>
+<figure class="abv"><figcaption>Antes y después: restaurar solo el documento afectado</figcaption><div class="abv-pair"><div class="abv-card abv-bad"><span class="abv-status">Incidente</span><h3>Producción antes de restaurar</h3><div class="abv-doc bad"><span>Finanzas</span><b>0</b></div><div class="abv-doc good"><span>Inventario</span><b>180</b></div><p>Finanzas está afectado. Inventario contiene una modificación legítima.</p></div><span class="abv-arrow" aria-hidden="true">→</span><div class="abv-card abv-good"><span class="abv-status">Validar SHA256</span><h3>Producción recuperada</h3><div class="abv-doc good"><span>Finanzas</span><b>100.000</b></div><div class="abv-doc good"><span>Inventario</span><b>180</b></div><p>Finanzas coincide con el backup e Inventario conserva sus cambios posteriores.</p></div></div><p class="abv-sub">Este ejemplo comprueba la integridad de archivos ficticios. No sustituye validar permisos, contenido de negocio y alcance de una restauración real.</p></figure><article id="s5" class="step"><div class="head"><span class="n">5</span><h2>Practicar una recuperación selectiva</h2><label><input type="checkbox" data-step="4"> Completo</label></div><p>Elige únicamente el documento afectado. Recuperar todos los archivos perdería también la actualización válida de Inventario.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>Copy-Item -LiteralPath (Join-Path $backup "Finanzas.txt") -Destination (Join-Path $produccion "Finanzas.txt") -Force -ErrorAction Stop</code></pre></div><div class="note"><strong>Interpretación</strong><p>El ejercicio usa Copy-Item local; no es una llamada al servicio de recuperación de Microsoft. La restauración granular real requiere un sitio protegido, punto de restauración compatible y el rol SharePoint Backup Admin, según la documentación de Microsoft.</p></div></article>
+<article id="s6" class="step"><div class="head"><span class="n">6</span><h2>Validar la integridad</h2><label><input type="checkbox" data-step="5"> Completo</label></div><p>Comprueba con SHA256 que Finanzas es idéntico a la copia y que Inventario conserva su cambio reciente.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>$hashBackup = (Get-FileHash -LiteralPath (Join-Path $backup "Finanzas.txt") -Algorithm SHA256).Hash
+$hashRecuperado = (Get-FileHash -LiteralPath (Join-Path $produccion "Finanzas.txt") -Algorithm SHA256).Hash
+$hashInventarioFinal = (Get-FileHash -LiteralPath (Join-Path $produccion "Inventario.txt") -Algorithm SHA256).Hash
+
+[PSCustomObject]@{
+    FinanzasRecuperado = ($hashBackup -eq $hashRecuperado)
+    InventarioConservado = ($hashInventarioActual -eq $hashInventarioFinal)
+}</code></pre></div><div class="note"><strong>Interpretación</strong><p>Ambas comprobaciones deben devolver True. En una recuperación real también deben comprobarse contenido, permisos, dependencias y aceptación del propietario de datos.</p></div></article>
+<article id="s7" class="step"><div class="head"><span class="n">7</span><h2>Automatizar y repetir</h2><label><input type="checkbox" data-step="6"> Completo</label></div><p>El script integrado genera una nueva carpeta aislada, ejecuta el incidente, recupera un solo archivo y valida que el backup y el inventario se conservan.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>.\scripts\Invoke-BackupRecoveryDemo.ps1</code></pre></div><div class="note"><strong>Interpretación</strong><p>No requiere Microsoft Graph, autenticación ni Azure. Las carpetas de las ejecuciones anteriores quedan disponibles localmente para mostrar la evidencia; no borra archivos. Verifica el script en tu equipo antes de ejecutar en clase.</p></div></article><section class="intro"><h2>Preguntas de cierre</h2><ol><li>¿Por qué no es adecuado restaurar todo un sitio si solo un archivo fue afectado?</li><li>¿Qué verifica la huella SHA256?</li><li>¿Qué requisitos tiene una restauración granular de Microsoft 365 Backup?</li></ol><details><summary>Ver respuestas</summary><p>Una restauración de alcance amplio puede revertir cambios legítimos. SHA256 permite comprobar coincidencia de contenido, no aceptación de negocio. Una restauración real requiere facturación y protección preexistentes, un punto compatible y los roles necesarios; consulta la documentación oficial.</p></details></section></main></div><script>
+const boxes=[...document.querySelectorAll('[data-step]')], key='ab650-demo015-progress';function update(){const n=boxes.filter(b=>b.checked).length;document.querySelector('#progress').value=n;document.querySelector('#status').textContent=n+' / 7 pasos · '+Math.round(n/7*100)+'%';boxes.forEach(b=>b.closest('.step').classList.toggle('done',b.checked));try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch{}}
+try{const prev=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach((b,i)=>b.checked=!!prev[i])}catch{}boxes.forEach(b=>b.addEventListener('change',update));document.querySelector('#reset').addEventListener('click',()=>{if(confirm('¿Reiniciar el checklist?')){boxes.forEach(b=>b.checked=false);update()}});update();
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.closest('.cmd').querySelector('code').textContent;try{if(window.isSecureContext&&navigator.clipboard)await navigator.clipboard.writeText(t);else{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw Error()}b.textContent='Copiado'}catch{b.textContent='Seleccionar y copiar'}setTimeout(()=>b.textContent='Copiar',1300)}));
+
+const validTenant=s=>/^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(s)&&s.length<=253;
+const tenantInput=document.getElementById('demoTenant'),tenantNotice=document.getElementById('demoTenantStatus'),tenantStorage='ab650-tenant-domain-v1';
+const codeTemplates=[...document.querySelectorAll('pre code')].map(el=>({el,source:el.textContent}));
+function renderTenant(raw){const domain=raw.trim(),okay=validTenant(domain),v=okay?domain:'TU-TENANT.onmicrosoft.com';
+ codeTemplates.forEach(({el,source})=>{el.textContent=source.replace(/TU-TENANT\.onmicrosoft\.com/gi,v).replace(/-Tenant(Id|Domain)\s+\$tenant\b/g,(m,kind)=>'-Tenant'+kind+' "'+v+'"')});
+ tenantNotice.textContent=okay?'Tenant aplicado a los comandos: '+v+'.':'Introduce un dominio válido para personalizar los comandos.';
+ if(okay){try{localStorage.setItem(tenantStorage,domain)}catch{}}
+}
+let initialTenant='';try{const fromHash=new URLSearchParams(location.hash.slice(1)).get('tenant');if(validTenant(fromHash||''))initialTenant=fromHash;else{const saved=localStorage.getItem(tenantStorage)||'';if(validTenant(saved))initialTenant=saved}}catch{}
+tenantInput.value=initialTenant;renderTenant(initialTenant);tenantInput.addEventListener('input',()=>renderTenant(tenantInput.value));</script></body></html>
