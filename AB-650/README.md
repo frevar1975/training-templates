@@ -24,4 +24,14 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 00.4 SharePoint Online | Disponible | [Guía y scripts](lab-00/template/demo-04-sharepoint/README.md) |
 | 00.5 Auditoría con Purview | Disponible (evidencia sujeta a ingesta) | [Guía y scripts](lab-00/template/demo-05-auditoria/README.md) |
 
+## Demos del Lab 1
+
+| Demo | Estado | Acceso |
+|---|---|---|
+| 01.1 Configuración organizacional | Disponible (lectura y simulación) | [Guía y scripts](lab-01/template/demo-01-configuracion/README.md) |
+| 01.2 Dominios y DNS | Pendiente | — |
+| 01.3 Licencias por grupos | Pendiente | — |
+| 01.4 Service Health y conectividad | Pendiente | — |
+| 01.5 Backup y recuperación | Pendiente | — |
+
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
