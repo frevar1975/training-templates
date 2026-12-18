@@ -10,11 +10,13 @@ Desde la carpeta de esta demo:
 Start-Process .\index.html
 ~~~
 
-Introduce el dominio y alias del administrador en la página; los comandos se actualizan. Selecciona la identidad, el permiso de Internal y el estado ficticio de RCD. Puedes incluir una segunda copia hipotética en otro sitio con acceso y sin restricción para discutir el alcance por sitio.
+Introduce el dominio real en la página y pulsa Aplicar; los botones de copiar quedan bloqueados hasta hacerlo. Selecciona la carpeta actual de PowerShell (principal del curso o carpeta de la demo); las rutas se generan según tu elección. Selecciona la identidad, el permiso de Internal y el estado ficticio de RCD. Puedes incluir una segunda copia hipotética en otro sitio con acceso y sin restricción para discutir el alcance por sitio.
 
 ## 1. Diagnóstico de SharePoint (ventana A)
 
-Reutiliza la sesión SPO de 02.4 o abre otra ventana PowerShell limpia con el módulo Microsoft.Online.SharePoint.PowerShell instalado. Trabaja desde esta carpeta.
+Reutiliza la sesión SPO de 02.4 o abre otra ventana PowerShell limpia con el módulo Microsoft.Online.SharePoint.PowerShell instalado. Si trabajas desde la carpeta principal del curso, la ruta del script es `.\lab-02\template\demo-05-rcd\scripts\Get-RcdReadiness.ps1`; si estás en la carpeta de la demo, es `.\scripts\Get-RcdReadiness.ps1`.
+
+Comprueba la ubicación con `Get-Location` y ejecuta `Test-Path -LiteralPath '.\lab-02\template\demo-05-rcd\scripts\Get-RcdReadiness.ps1'` desde la carpeta principal. Si devuelve True, usa `& '.\lab-02\template\demo-05-rcd\scripts\Get-RcdReadiness.ps1' -Tenant $tenant -Mode SPO` (después de definir el tenant y conectar). Los ejemplos siguientes son desde la carpeta de la demo.
 
 ~~~powershell
 $tenant = "tu-tenant.onmicrosoft.com"
