@@ -1,0 +1,45 @@
+{
+  "skuName": "DEVELOPERPACK_E5",
+  "users": [
+    {
+      "name": "Usuario Demo Uno",
+      "alias": "demo-fin01",
+      "usageLocation": "US",
+      "license": true
+    },
+    {
+      "name": "Usuario Demo Dos",
+      "alias": "demo-fin02",
+      "usageLocation": "US",
+      "license": true
+    },
+    {
+      "name": "Usuario Demo Tres",
+      "alias": "demo-agent01",
+      "usageLocation": "US",
+      "license": true
+    }
+  ],
+  "groups": [
+    {
+      "name": "Demo Finance Users",
+      "alias": "demo-finance-users",
+      "members": [
+        "demo-fin01",
+        "demo-fin02"
+      ]
+    },
+    {
+      "name": "Demo Agent Admins",
+      "alias": "demo-agent-admins",
+      "members": [
+        "demo-agent01"
+      ]
+    },
+    {
+      "name": "Demo HR Users",
+      "alias": "demo-hr-users",
+      "members": []
+    }
+  ]
+}
