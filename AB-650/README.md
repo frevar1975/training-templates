@@ -32,6 +32,6 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 01.2 Dominios y DNS | Disponible (lectura y simulación) | [Guía y scripts](lab-01/template/demo-02-dns/README.md) |
 | 01.3 Licencias por grupos | Disponible (escenario dedicado y reversible) | [Guía y scripts](lab-01/template/demo-03-licencias-grupos/README.md) |
 | 01.4 Service Health y conectividad | Disponible (lectura y simulación) | [Guía y scripts](lab-01/template/demo-04-service-health/README.md) |
-| 01.5 Backup y recuperación | Pendiente | — |
+| 01.5 Backup y recuperación | Disponible (inspección y simulación local) | [Guía y scripts](lab-01/template/demo-05-backup/README.md) |
 
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
