@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AB-650 · Demo 01.2 — DNS y SPF</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#172b40;font:15px/1.55 system-ui,Segoe UI,sans-serif}header{background:#112d49;color:white;padding:26px max(4vw,18px);border-bottom:4px solid #3288df}header small{color:#a0ccf8;font-weight:700;letter-spacing:.06em;text-transform:uppercase}h1{font-size:clamp(26px,4vw,41px);line-height:1.13;margin:7px 0 10px;letter-spacing:-.03em}header p{color:#d9e8f5;margin:0}.layout{display:grid;grid-template-columns:226px minmax(0,1fr);gap:22px;max-width:1300px;padding:24px;margin:auto}aside{position:sticky;top:12px;align-self:start;background:#fff;border:1px solid #d9e3eb;padding:15px;border-radius:12px}progress{width:100%;height:12px;accent-color:#168451}nav{display:grid;gap:4px;margin:12px 0}nav a{color:#245e95;text-decoration:none;font-size:13px;padding:6px 2px}nav a:hover{text-decoration:underline}.step,.intro{background:white;border:1px solid #d9e3eb;border-radius:14px;margin-bottom:15px;padding:20px;scroll-margin-top:12px}.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.n{background:#e4f0ff;color:#165aa9;padding:9px 13px;border-radius:9px;font-weight:800}.head h2,.intro h2{font-size:20px;margin:0;letter-spacing:-.02em}.head label{margin-left:auto;background:#f0f5f9;padding:5px 8px;border-radius:6px;display:flex;align-items:center;gap:6px;font-size:13px}.head input{accent-color:#157e51;width:16px;height:16px}.cmd{background:#10283c;color:#e0ecf8;border-radius:9px;overflow:hidden}.bar{background:#193c59;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px}button{cursor:pointer;border:1px solid #b9cde2;background:white;border-radius:6px;padding:6px 10px;color:#184d80;font-weight:650}button:hover{background:#e9f3fe}pre{overflow:auto;padding:15px;margin:0;font:13px/1.55 Consolas,monospace}.note{background:#f1f6fa;padding:13px;border-radius:8px;margin-top:13px;font-size:14px}.note p{margin:5px 0 0}.done{border-left:4px solid #15834c}.warning{background:#fff3d9;padding:12px;border-left:4px solid #c48013;border-radius:5px}a{color:#165cae}.small{font-size:13px;color:#53677a}.flow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:15px 0}.flow span{padding:9px 12px;background:#e9f1fb;border-radius:8px;font-weight:650}.reset{width:100%}@media(max-width:750px){.layout{grid-template-columns:1fr;padding:12px;gap:12px}aside{position:static}nav{grid-template-columns:1fr 1fr}.head label{margin-left:0}.step,.intro{padding:15px}}@media print{aside,.copy,.head label{display:none}.layout{display:block}.cmd{background:white;color:inherit}pre{white-space:pre-wrap}.bar{background:#e3e9ef;color:#172b40}}
+</style><style>.tenant-panel{background:#fff;border:1px solid #d9e3ed;border-radius:12px;padding:16px 20px;margin:0 0 16px}.tenant-panel h2{font-size:19px;margin:0 0 5px}.tenant-panel p{font-size:13px;color:#54677d;margin:7px 0 0}.tenant-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.tenant-field{flex:1;min-width:200px;max-width:480px}.tenant-field label{display:block;font-weight:650;margin:6px 0}.tenant-field input{width:100%;padding:9px 11px;border:1px solid #b8c9dc;border-radius:7px;font:inherit;background:white;color:#132b43}.tenant-panel button{background:#1761b5;color:white;border:1px solid #1761b5;border-radius:7px;padding:9px 15px;font-weight:650;cursor:pointer}.tenant-panel button:hover{background:#114a8c}</style></head><body><header><small>AB-650 · Lab 1 · Demo 01.2</small><h1>Dominios, DNS y SPF</h1><p>Investigar una configuración de correo, identificar un SPF incorrecto y practicar su corrección sin alterar el DNS.</p></header><div class="layout"><aside><b>Seguimiento</b><progress id="progress" max="6" value="0"></progress><div id="status" class="small" aria-live="polite"></div><nav><a href="#s1">1. Consultar el DNS real</a><a href="#s2">2. Preparar un caso ficticio</a><a href="#s3">3. Detectar el fallo</a><a href="#s4">4. Evaluar la política</a><a href="#s5">5. Remediar y validar en memoria</a><a href="#s6">6. Reiniciar y repetir</a></nav><button class="reset" id="reset" type="button">Reiniciar avance</button></aside><main><section class="tenant-panel"><h2>Configuración local del demo</h2><div class="tenant-field"><label for="demoTenant">Dominio de Microsoft 365</label><input id="demoTenant" placeholder="tu-tenant.onmicrosoft.com" spellcheck="false" autocomplete="off"></div><p id="demoTenantStatus" role="status">Personaliza el dominio sin guardar credenciales.</p></section><section class="intro"><h2>Problema → solución → validación</h2><p>La empresa ficticia puede recibir correo, pero sus mensajes no pasan SPF porque no autoriza a ningún emisor. MX y SPF resuelven problemas distintos.</p><div class="flow"><span>Preparar</span> → <span>Detectar</span> → <span>Remediar</span> → <span>Validar</span> → <span>Reiniciar</span></div><div class="warning"><strong>Protección:</strong> la consulta al dominio real es de solo lectura. Los cambios ocurren exclusivamente en objetos PowerShell en memoria. El escenario presupone que Microsoft 365 es el único emisor autorizado; no copies ese registro sobre un dominio que utiliza otros emisores.</div><p class="small"><a href="./README.md">README, comandos y documentación oficial</a>.</p></section><article id="s1" class="step"><div class="head"><span class="n">1</span><h2>Consultar el DNS real</h2><label><input type="checkbox" data-step="0"> Completo</label></div><p>Desde Windows PowerShell, revisa MX y SPF del dominio autorizado. Solo se muestran registros SPF entre los TXT; otros valores pueden contener referencias de verificación.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>$tenant = "TU-TENANT.onmicrosoft.com"
+
+Resolve-DnsName -Name $tenant -Type MX -DnsOnly -ErrorAction Stop |
+    Where-Object {$_.Type -eq "MX"} |
+    Select-Object Name,NameExchange,Preference
+
+$spf = @(
+    Resolve-DnsName -Name $tenant -Type TXT -DnsOnly -ErrorAction Stop |
+        Where-Object {$_.Type -eq "TXT"} |
+        ForEach-Object {$_.Strings -join ""} |
+        Where-Object {$_ -match "^v=spf1(\s|$)"}
+)
+$spf</code></pre></div><div class="note"><strong>Interpretación</strong><p>No modifiques registros del dominio onmicrosoft.com. Si una consulta falla, comprueba resolución DNS, conectividad y nombre; no confundas un error con ausencia de registro.</p></div></article>
+<article id="s2" class="step"><div class="head"><span class="n">2</span><h2>Preparar un caso ficticio</h2><label><input type="checkbox" data-step="1"> Completo</label></div><p>El dominio de ejemplo no es un dominio del tenant ni se publicarán registros. La organización ficticia usa Exchange Online como único emisor.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>$dnsDemo = @(
+    [PSCustomObject]@{ Host="@"; Tipo="TXT"; Valor="MS=ms00000000" }
+    [PSCustomObject]@{ Host="@"; Tipo="MX"; Valor="mail.empresa.example" }
+    [PSCustomObject]@{ Host="@"; Tipo="TXT"; Valor="v=spf1 -all" }
+    [PSCustomObject]@{ Host="autodiscover"; Tipo="CNAME"; Valor="autodiscover.outlook.com" }
+)
+
+$dnsDemo | Format-Table -AutoSize</code></pre></div><div class="note"><strong>Interpretación</strong><p>TXT de verificación: prueba propiedad. MX: ruta de recepción. CNAME Autodiscover: descubrimiento para clientes. TXT SPF: política de emisores autorizados.</p></div></article>
+<article id="s3" class="step"><div class="head"><span class="n">3</span><h2>Detectar el fallo</h2><label><input type="checkbox" data-step="2"> Completo</label></div><p>Busca el TXT de SPF del dominio ficticio.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>$spfDemo = $dnsDemo | Where-Object {
+    $_.Host -eq "@" -and $_.Tipo -eq "TXT" -and
+    $_.Valor -match "^v=spf1(\s|$)"
+}
+
+$spfDemo | Format-Table -AutoSize</code></pre></div><div class="note"><strong>Interpretación</strong><p>v=spf1 -all no autoriza ningún emisor, por lo que Exchange Online no pasaría esa evaluación SPF para el dominio evaluado. El destino decide cómo tratar el fallo; no garantiza rechazo.</p></div></article>
+<article id="s4" class="step"><div class="head"><span class="n">4</span><h2>Evaluar la política</h2><label><input type="checkbox" data-step="3"> Completo</label></div><p>Compara con el único registro esperado en este ejemplo (solo Microsoft 365 autorizado). La función no valida todo el protocolo SPF.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>function Test-AB650SPF {
+    param($Registros)
+
+    $spf = @($Registros | Where-Object {
+        $_.Host -eq "@" -and $_.Tipo -eq "TXT" -and
+        $_.Valor -match "^v=spf1(\s|$)"
+    })
+
+    $esperado = "v=spf1 include:spf.protection.outlook.com -all"
+
+    if ($spf.Count -ne 1) {
+        Write-Host "[ERROR] Cantidad incorrecta de registros SPF" -ForegroundColor Red
+    } elseif ($spf[0].Valor -eq $esperado) {
+        Write-Host "[CONFORME] SPF cumple la politica de ejemplo" -ForegroundColor Green
+    } else {
+        Write-Host "[NO CONFORME] SPF no cumple la politica de ejemplo" -ForegroundColor Red
+    }
+}
+
+Test-AB650SPF -Registros $dnsDemo</code></pre></div><div class="note"><strong>Interpretación</strong><p>Resultado inicial: NO CONFORME. Si hay cero o varios registros SPF, muestra ERROR. Otros diseños válidos pueden autorizar emisores adicionales y no cumplir esta política ficticia.</p></div></article>
+<article id="s5" class="step"><div class="head"><span class="n">5</span><h2>Remediar y validar en memoria</h2><label><input type="checkbox" data-step="4"> Completo</label></div><p>Cambia solamente el registro de ejemplo. Comprueba que el resto de los registros sigue igual.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>$spfDemo.Valor = "v=spf1 include:spf.protection.outlook.com -all"
+
+$dnsDemo | Format-Table -AutoSize
+Test-AB650SPF -Registros $dnsDemo</code></pre></div><div class="note"><strong>Interpretación</strong><p>Resultado: CONFORME. Se modificó un objeto PowerShell, no el DNS real.</p></div></article>
+<article id="s6" class="step"><div class="head"><span class="n">6</span><h2>Reiniciar y repetir</h2><label><input type="checkbox" data-step="5"> Completo</label></div><p>Devuelve el objeto ficticio a su estado inicial, o ejecuta el script integrado para recorrer todo el ciclo en una sesión nueva.</p><div class="cmd"><div class="bar">PowerShell<button class="copy" type="button">Copiar</button></div><pre><code>$spfDemo.Valor = "v=spf1 -all"
+Test-AB650SPF -Registros $dnsDemo
+
+# Ciclo simulado completo, sin consultas DNS:
+.\scripts\Invoke-DnsSpfDemo.ps1 -TenantDomain $tenant -Stage Simulate
+
+# Inventario DNS real (solo lectura):
+.\scripts\Invoke-DnsSpfDemo.ps1 -TenantDomain $tenant -Stage Inspect</code></pre></div><div class="note"><strong>Interpretación</strong><p>El primer y último diagnóstico deben mostrar NO CONFORME; el intermedio CONFORME. El script integrado requiere prueba en tu equipo.</p></div></article><section class="intro"><h2>Preguntas de cierre</h2><ol><li>¿Un MX correcto garantiza que el correo saliente supere SPF?</li><li>¿Qué ocurre si el registro SPF no autoriza a Microsoft 365?</li><li>¿Por qué no creamos varios registros SPF para distintos emisores?</li></ol><details><summary>Ver respuestas</summary><p>No: MX dirige correo entrante y SPF evalúa emisores. Si el emisor no está autorizado, la evaluación SPF falla; el receptor decide su tratamiento. Mantén una política SPF única por nombre, integrando los emisores autorizados según las reglas del protocolo.</p></details></section></main></div><script>
+const boxes=[...document.querySelectorAll('[data-step]')], key='ab650-demo012-progress';function update(){const n=boxes.filter(b=>b.checked).length;document.querySelector('#progress').value=n;document.querySelector('#status').textContent=n+' / 6 pasos · '+Math.round(n/6*100)+'%';boxes.forEach(b=>b.closest('.step').classList.toggle('done',b.checked));try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch{}}
+try{const prev=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach((b,i)=>b.checked=!!prev[i])}catch{}boxes.forEach(b=>b.addEventListener('change',update));document.querySelector('#reset').addEventListener('click',()=>{if(confirm('¿Reiniciar el checklist?')){boxes.forEach(b=>b.checked=false);update()}});update();
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.closest('.cmd').querySelector('code').textContent;try{if(window.isSecureContext&&navigator.clipboard)await navigator.clipboard.writeText(t);else{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw Error()}b.textContent='Copiado'}catch{b.textContent='Seleccionar y copiar'}setTimeout(()=>b.textContent='Copiar',1300)}));
+
+const validTenant=s=>/^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(s)&&s.length<=253;
+const tenantInput=document.getElementById('demoTenant'),tenantNotice=document.getElementById('demoTenantStatus'),tenantStorage='ab650-tenant-domain-v1';
+const codeTemplates=[...document.querySelectorAll('pre code')].map(el=>({el,source:el.textContent}));
+function renderTenant(raw){const domain=raw.trim(),okay=validTenant(domain),v=okay?domain:'TU-TENANT.onmicrosoft.com';
+ codeTemplates.forEach(({el,source})=>{el.textContent=source.replace(/TU-TENANT\.onmicrosoft\.com/gi,v).replace(/-Tenant(Id|Domain)\s+\$tenant\b/g,(m,kind)=>'-Tenant'+kind+' "'+v+'"')});
+ tenantNotice.textContent=okay?'Tenant aplicado a los comandos: '+v+'.':'Introduce un dominio válido para personalizar los comandos.';
+ if(okay){try{localStorage.setItem(tenantStorage,domain)}catch{}}
+}
+let initialTenant='';try{const fromHash=new URLSearchParams(location.hash.slice(1)).get('tenant');if(validTenant(fromHash||''))initialTenant=fromHash;else{const saved=localStorage.getItem(tenantStorage)||'';if(validTenant(saved))initialTenant=saved}}catch{}
+tenantInput.value=initialTenant;renderTenant(initialTenant);tenantInput.addEventListener('input',()=>renderTenant(tenantInput.value));</script></body></html>
