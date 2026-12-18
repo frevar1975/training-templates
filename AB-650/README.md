@@ -12,7 +12,7 @@ Start-Process .\index.html
 
 En el panel, introduce el dominio de Microsoft 365 y selecciona **Aplicar tenant**. El valor se traslada a los comandos de todos los demos mediante la navegación local; cuando el navegador lo admite, se conserva en su almacenamiento local. No ingreses contraseñas ni publiques dominios reales en el repositorio.
 
-El índice central permite seleccionar los demos disponibles y abrirlos dentro del mismo panel. No requiere servidor local; para ejecutar comandos de Microsoft Graph necesitas conectividad y un entorno autorizado de práctica.
+El índice central permite seleccionar los demos disponibles y abrirlos dentro del mismo panel. No requiere servidor local; para ejecutar comandos de Microsoft Graph o Exchange Online necesitas conectividad y un entorno autorizado de práctica.
 
 ## Demos del Lab 0
 
@@ -22,6 +22,6 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 00.2 Usuarios y grupos | Disponible | [Guía y scripts](lab-00/template/demo-02-identidades/README.md) |
 | 00.3 Roles administrativos | Disponible | [Guía y scripts](lab-00/template/demo-03-roles/README.md) |
 | 00.4 SharePoint Online | Disponible | [Guía y scripts](lab-00/template/demo-04-sharepoint/README.md) |
-| 00.5 Auditoría con Purview | Pendiente | — |
+| 00.5 Auditoría con Purview | Disponible (evidencia sujeta a ingesta) | [Guía y scripts](lab-00/template/demo-05-auditoria/README.md) |
 
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
