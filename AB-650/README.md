@@ -44,4 +44,14 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 02.4 SharePoint y permisos excesivos | Disponible (configuración, acceso a biblioteca y remediación verificados; denegación visual posterior pendiente) | [Guía y scripts](lab-02/template/demo-04-sharepoint-permisos/README.md) |
 | 02.5 Descubrimiento de Copilot | Disponible (consultas de solo lectura y simulación; no activa RCD) | [Guía y scripts](lab-02/template/demo-05-rcd/README.md) |
 
+## Demos del Lab 3
+
+| Demo | Estado | Acceso |
+|---|---|---|
+| 03.1 Alta masiva de identidades | Disponible; operaciones base verificadas | [Guía y scripts](lab-03/template/demo-01-onboarding/README.md) |
+| 03.2 Grupos de seguridad y errores | Disponible; operaciones base verificadas | [Guía y scripts](lab-03/template/demo-02-grupos-errores/README.md) |
+| 03.3 Contactos externos e invitados B2B | Híbrido; invitación no confirmada | [Guía y scripts](lab-03/template/demo-03-contactos-b2b/README.md) |
+| 03.4 Unidades administrativas | Pendiente | — |
+| 03.5 PIM | Pendiente | — |
+
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
