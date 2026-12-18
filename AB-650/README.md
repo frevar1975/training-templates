@@ -34,4 +34,14 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 01.4 Service Health y conectividad | Disponible (lectura y simulación) | [Guía y scripts](lab-01/template/demo-04-service-health/README.md) |
 | 01.5 Backup y recuperación | Disponible (inspección y simulación local) | [Guía y scripts](lab-01/template/demo-05-backup/README.md) |
 
+## Demos del Lab 2
+
+| Demo | Estado | Acceso |
+|---|---|---|
+| 02.1 Buzones compartidos | Disponible (configuración y apertura verificadas; entrega pendiente de confirmación) | [Guía y scripts](lab-02/template/demo-01-buzones/README.md) |
+| 02.2 Teams y canales privados | Pendiente | — |
+| 02.3 Copilot en reuniones | Pendiente | — |
+| 02.4 SharePoint y permisos excesivos | Pendiente | — |
+| 02.5 Descubrimiento de Copilot | Pendiente | — |
+
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
