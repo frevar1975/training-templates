@@ -29,7 +29,7 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | Demo | Estado | Acceso |
 |---|---|---|
 | 01.1 Configuración organizacional | Disponible (lectura y simulación) | [Guía y scripts](lab-01/template/demo-01-configuracion/README.md) |
-| 01.2 Dominios y DNS | Pendiente | — |
+| 01.2 Dominios y DNS | Disponible (lectura y simulación) | [Guía y scripts](lab-01/template/demo-02-dns/README.md) |
 | 01.3 Licencias por grupos | Pendiente | — |
 | 01.4 Service Health y conectividad | Pendiente | — |
 | 01.5 Backup y recuperación | Pendiente | — |
