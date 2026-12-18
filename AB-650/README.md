@@ -42,6 +42,6 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 | 02.2 Teams y canales privados | Disponible (membresía y sitio confirmados) | [Guía y scripts](lab-02/template/demo-02-teams/README.md) |
 | 02.3 Copilot en reuniones | Disponible (configuración y retirada verificadas; uso de IA no probado) | [Guía y scripts](lab-02/template/demo-03-copilot/README.md) |
 | 02.4 SharePoint y permisos excesivos | Disponible (configuración, acceso a biblioteca y remediación verificados; denegación visual posterior pendiente) | [Guía y scripts](lab-02/template/demo-04-sharepoint-permisos/README.md) |
-| 02.5 Descubrimiento de Copilot | Pendiente | — |
+| 02.5 Descubrimiento de Copilot | Disponible (consultas de solo lectura y simulación; no activa RCD) | [Guía y scripts](lab-02/template/demo-05-rcd/README.md) |
 
 Los nuevos demos se incorporarán al panel conforme estén preparados. Las páginas individuales se mantienen para que sean reutilizables. No publiques información del tenant, cuentas reales ni credenciales.
