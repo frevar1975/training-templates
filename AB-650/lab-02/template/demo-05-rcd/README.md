@@ -1,5 +1,31 @@
 # AB-650 · Demo 02.5 — Restricted Content Discovery (RCD)
 
+## Paso 0 — Ubicación y comprobación previa (obligatorio)
+
+**Carpeta relativa a la raíz del curso:** `lab-02\template\demo-05-rcd`. No importa en qué carpeta se instaló el repositorio; no copies rutas de otra máquina. Abre Windows PowerShell 5.1 con `powershell.exe -NoProfile` (salvo que el demo indique otra versión). Ejecuta el siguiente bloque completo desde cualquier carpeta. Escribe la ruta absoluta de esta demo, la que contiene su `index.html`. Alternativamente, desde el panel local, usa **Copiar preparación**; detecta la carpeta y los botones de los pasos incluyen la comprobación.
+
+```powershell
+. {
+$ab650Folder = (Read-Host 'Ruta COMPLETA de la carpeta de este demo (contiene index.html)').Trim().Trim('"')
+if ($ab650Folder -notmatch '^(?:[A-Za-z]:\\|\\\\)') { throw 'Indica una ruta absoluta de Windows.' }
+if (!(Test-Path -LiteralPath $ab650Folder -PathType Container)) { throw "Carpeta no encontrada: $ab650Folder" }
+foreach ($ab650File in @('index.html','scripts\Get-RcdReadiness.ps1')) {
+    if (!(Test-Path -LiteralPath (Join-Path $ab650Folder $ab650File) -PathType Leaf)) { throw "Falta $ab650File. Verifica la carpeta y los archivos del repositorio." }
+}
+if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Se requiere PowerShell 5.1 o posterior, segun los requisitos del demo.' }
+Set-Location -LiteralPath $ab650Folder -ErrorAction Stop
+Get-Location
+foreach ($ab650Module in @('Microsoft.Online.SharePoint.PowerShell','Microsoft.Graph.Authentication')) {
+    if (!(Get-Module -ListAvailable -Name $ab650Module)) { Write-Warning "Modulo faltante: $ab650Module. Revisa los requisitos antes de continuar." }
+}
+}
+```
+
+Si aparece un módulo faltante, instálalo solo con autorización: `Install-Module -Name <nombre> -Scope CurrentUser -Repository PSGallery` (sustituye el marcador por el nombre). No cambies globalmente la política de ejecución ni ignores errores. Si hay conflicto de ensamblados, usa una ventana limpia por servicio y repite Paso 0. Después de comprobar la ubicación, los scripts se ejecutan con `.\scripts\...` desde esta carpeta. Todas las variables y funciones de pasos previos deben permanecer en la misma sesión; al cambiar de ventana repite los pasos de conexión e inicialización. Confirma siempre la identidad y tenant antes de aplicar. Los archivos de estado y configuraciones locales no deben publicarse.
+
+**Prerrequisito específico:** Dos ventanas independientes: A SPO y B Graph. El sitio y grupos de Demo 02.4 deben existir. Si no se confirma licenciamiento Copilot/SAM, solo lectura y simulación.
+
+
 **Modalidad híbrida:** diagnóstico real de solo lectura + simulador didáctico. No se adquieren ni asignan licencias, se modifica RCD ni se consulta Copilot.
 
 ## Iniciar
@@ -10,16 +36,15 @@ Desde la carpeta de esta demo:
 Start-Process .\index.html
 ~~~
 
-Introduce el dominio real en la página y pulsa Aplicar; los botones de copiar quedan bloqueados hasta hacerlo. Selecciona la carpeta actual de PowerShell (principal del curso o carpeta de la demo); las rutas se generan según tu elección. Selecciona la identidad, el permiso de Internal y el estado ficticio de RCD. Puedes incluir una segunda copia hipotética en otro sitio con acceso y sin restricción para discutir el alcance por sitio.
+Introduce el dominio real en la página y pulsa Aplicar; los botones de copiar quedan bloqueados hasta hacerlo. Cada botón copia la preparación de la carpeta del demo. Selecciona la identidad, el permiso de Internal y el estado ficticio de RCD. Puedes incluir una segunda copia hipotética en otro sitio con acceso y sin restricción para discutir el alcance por sitio.
 
 ## 1. Diagnóstico de SharePoint (ventana A)
 
-Reutiliza la sesión SPO de 02.4 o abre otra ventana PowerShell limpia con el módulo Microsoft.Online.SharePoint.PowerShell instalado. Si trabajas desde la carpeta principal del curso, la ruta del script es `.\lab-02\template\demo-05-rcd\scripts\Get-RcdReadiness.ps1`; si estás en la carpeta de la demo, es `.\scripts\Get-RcdReadiness.ps1`.
-
-Comprueba la ubicación con `Get-Location` y ejecuta `Test-Path -LiteralPath '.\lab-02\template\demo-05-rcd\scripts\Get-RcdReadiness.ps1'` desde la carpeta principal. Si devuelve True, usa `& '.\lab-02\template\demo-05-rcd\scripts\Get-RcdReadiness.ps1' -Tenant $tenant -Mode SPO` (después de definir el tenant y conectar). Los ejemplos siguientes son desde la carpeta de la demo.
+Reutiliza la sesión SPO de 02.4 o abre otra ventana limpia con el módulo Microsoft.Online.SharePoint.PowerShell. En ambas ventanas realiza Paso 0 antes de conectar. Los ejemplos siguientes se ejecutan desde la carpeta del demo.
 
 ~~~powershell
-$tenant = "tu-tenant.onmicrosoft.com"
+$tenant = (Read-Host 'Dominio real del tenant autorizado').Trim()
+if ($tenant -notmatch '^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*)+$' -or $tenant -match '^(tu-tenant|yourtenant|your-tenant)\.') { throw 'Dominio no valido o de ejemplo.' }
 $prefix = $tenant.Split(".")[0]
 $spoAdminUrl = "https://$($prefix)-admin.sharepoint.com"
 
@@ -34,7 +59,8 @@ El script consulta únicamente la propiedad del sitio AB650-Finance-Review y los
 Usa otra ventana PowerShell limpia con Microsoft.Graph.Authentication instalado, desde esta misma carpeta.
 
 ~~~powershell
-$tenant = "tu-tenant.onmicrosoft.com"
+$tenant = (Read-Host 'Dominio real del tenant autorizado').Trim()
+if ($tenant -notmatch '^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*)+$' -or $tenant -match '^(tu-tenant|yourtenant|your-tenant)\.') { throw 'Dominio no valido o de ejemplo.' }
 Connect-MgGraph -TenantId $tenant -Scopes "Organization.Read.All" -ContextScope Process -ErrorAction Stop
 .\scripts\Get-RcdReadiness.ps1 -Tenant $tenant -Mode Graph
 ~~~

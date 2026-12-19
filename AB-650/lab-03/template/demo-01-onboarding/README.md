@@ -1,34 +1,56 @@
 # Demo 03.1 — Alta masiva de identidades
 
+## Paso 0 — Ubicación y comprobación previa (obligatorio)
+
+**Carpeta relativa a la raíz del curso:** `lab-03\template\demo-01-onboarding`. No importa en qué carpeta se instaló el repositorio; no copies rutas de otra máquina. Abre Windows PowerShell 5.1 con `powershell.exe -NoProfile` (salvo que el demo indique otra versión). Ejecuta el siguiente bloque completo desde cualquier carpeta. Escribe la ruta absoluta de esta demo, la que contiene su `index.html`. Alternativamente, desde el panel local, usa **Copiar preparación**; detecta la carpeta y los botones de los pasos incluyen la comprobación.
+
+```powershell
+. {
+$ab650Folder = (Read-Host 'Ruta COMPLETA de la carpeta de este demo (contiene index.html)').Trim().Trim('"')
+if ($ab650Folder -notmatch '^(?:[A-Za-z]:\\|\\\\)') { throw 'Indica una ruta absoluta de Windows.' }
+if (!(Test-Path -LiteralPath $ab650Folder -PathType Container)) { throw "Carpeta no encontrada: $ab650Folder" }
+foreach ($ab650File in @('index.html','scripts\Invoke-Onboarding.ps1','data\new-hires.csv')) {
+    if (!(Test-Path -LiteralPath (Join-Path $ab650Folder $ab650File) -PathType Leaf)) { throw "Falta $ab650File. Verifica la carpeta y los archivos del repositorio." }
+}
+if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Se requiere PowerShell 5.1 o posterior, segun los requisitos del demo.' }
+Set-Location -LiteralPath $ab650Folder -ErrorAction Stop
+Get-Location
+foreach ($ab650Module in @('Microsoft.Graph.Authentication')) {
+    if (!(Get-Module -ListAvailable -Name $ab650Module)) { Write-Warning "Modulo faltante: $ab650Module. Revisa los requisitos antes de continuar." }
+}
+}
+```
+
+Si aparece un módulo faltante, instálalo solo con autorización: `Install-Module -Name <nombre> -Scope CurrentUser -Repository PSGallery` (sustituye el marcador por el nombre). No cambies globalmente la política de ejecución ni ignores errores. Si hay conflicto de ensamblados, usa una ventana limpia por servicio y repite Paso 0. Después de comprobar la ubicación, los scripts se ejecutan con `.\scripts\...` desde esta carpeta. Todas las variables y funciones de pasos previos deben permanecer en la misma sesión; al cambiar de ventana repite los pasos de conexión e inicialización. Confirma siempre la identidad y tenant antes de aplicar. Los archivos de estado y configuraciones locales no deben publicarse.
+
+**Prerrequisito específico:** El CSV data/new-hires.csv es el insumo. Valida antes de crear; las cuentas permanecen deshabilitadas según el escenario.
+
+
 Validación CSV, creación de cuentas deshabilitadas y verificación por Object ID.
 
 ## Abrir guía
 
-Desde la raíz del curso:
-
-```powershell
-Start-Process .\lab-03\template\demo-01-onboarding\index.html
-```
+Desde la carpeta de este demo (realiza Paso 0): `Start-Process .\index.html`.
 
 O desde la carpeta del demo: `Start-Process .\index.html`.
 
-Introduce el dominio real en el índice o en la página. No utilices el marcador de ejemplo. Selecciona la carpeta actual de PowerShell antes de copiar. No ingreses credenciales en la página.
+Introduce el dominio real en el índice o en la página. No utilices el marcador de ejemplo. Los botones de copia preparan la carpeta automáticamente. No ingreses credenciales en la página.
 
 ## PowerShell
 
 Requisitos: tenant de práctica autorizado, Windows PowerShell 5.1, módulo Microsoft.Graph.Authentication para Graph. Si hay conflictos de autenticación/ensamblados, abre una sesión con `powershell.exe -NoProfile`. Inspecciona el script antes de ejecutarlo.
 
-Desde la raíz del curso, ejecuta cada modo por separado. Los modos de escritura requieren `-Apply` y confirmación explícita. Sustituye los marcadores locales:
+Desde la carpeta del demo, ejecuta cada modo por separado. Los modos de escritura requieren `-Apply` y confirmación explícita. Sustituye los marcadores locales:
 
 ```powershell
 $tenant = Read-Host 'Dominio real .onmicrosoft.com'
-& '.\lab-03\template\demo-01-onboarding\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Validate
-& '.\lab-03\template\demo-01-onboarding\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Inventory
-& '.\lab-03\template\demo-01-onboarding\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Create -Apply
-& '.\lab-03\template\demo-01-onboarding\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Verify
+& '.\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Validate
+& '.\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Inventory
+& '.\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Create -Apply
+& '.\scripts\Invoke-Onboarding.ps1' -Tenant $tenant -Mode Verify
 ```
 
-Desde la carpeta del demo, reemplaza la ruta del script por `.\scripts\Invoke-Onboarding.ps1`.
+Las rutas mostradas ya corresponden a la carpeta del demo.
 
 ## Evidencia y límites
 

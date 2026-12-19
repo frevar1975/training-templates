@@ -18,7 +18,8 @@ foreach ($upn in ($UserPrincipalNames | Select-Object -Unique)) {
         continue
     }
     try {
-        $u = Get-MgUser -UserId $upn -Property Id,UserPrincipalName,LicenseAssignmentStates
+        $u = Get-MgUser -UserId $upn -Property Id,UserPrincipalName,LicenseAssignmentStates -ErrorAction Stop
+        if (!$u -or !$u.Id -or $u.UserPrincipalName -ne $upn) { throw "No se pudo verificar el UPN exacto: $upn" }
         $state = $u.LicenseAssignmentStates | Where-Object { $_.SkuId -eq $sku.SkuId }
         if (!$state -or ($state | Where-Object {$_.AssignedByGroup})) {
             Write-Warning "Omitido (sin asignacion directa o asignado por grupo): $upn"

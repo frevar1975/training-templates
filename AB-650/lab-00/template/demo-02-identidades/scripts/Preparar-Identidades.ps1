@@ -6,7 +6,8 @@ param(
     [switch]$Apply
 )
 $ErrorActionPreference='Stop'
-$config=Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
+if (!(Test-Path -LiteralPath $ConfigPath -PathType Leaf)) { throw "Configuracion local no encontrada: $ConfigPath. Crea config.local.json desde config.example.json en la carpeta de Demo 00.2 y revisa sus valores." }
+$config=Get-Content -LiteralPath $ConfigPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
 if (!$config.users -or !$config.groups) { throw 'Config incompleta.' }
 $aliases=@($config.users | ForEach-Object { $_.alias })
 if (@($aliases | Select-Object -Unique).Count -ne $aliases.Count) { throw 'Alias de usuario duplicados.' }
@@ -90,7 +91,11 @@ switch($Etapa){
         if($existing.AssignedLicenses.SkuId -notcontains $sku.SkuId){$pending+=$existing}
     }
     $free=$sku.PrepaidUnits.Enabled-$sku.ConsumedUnits
-    if($pending.Count -gt $free){throw 'Licencias insuficientes.'}
+    Write-Host "SKU $($config.skuName): pendientes=$($pending.Count), disponibles=$free, total=$($sku.PrepaidUnits.Enabled), asignadas=$($sku.ConsumedUnits)"
+    if($pending.Count -gt $free){
+        $pending | Select-Object DisplayName,UserPrincipalName | Format-Table -AutoSize | Out-Host
+        throw "Licencias insuficientes: se necesitan $($pending.Count), hay $free disponibles. Revisa config.local.json y la capacidad autorizada; no se ha aplicado ninguna asignacion en esta etapa."
+    }
     foreach($u in $pending){
         if(!$Apply){Write-Host "[PLAN] Asignar SKU a $($u.UserPrincipalName)";continue}
         if($PSCmdlet.ShouldProcess($u.UserPrincipalName,"Asignar $($config.skuName)")){

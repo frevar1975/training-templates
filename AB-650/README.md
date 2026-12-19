@@ -2,6 +2,40 @@
 
 Plantilla maestra.
 
+
+## Preparación para cada alumno
+
+1. Clona el repositorio autorizado en **cualquier carpeta** (no se exige `C:\clases`). Si ya lo tienes, desde la raíz del repositorio revisa `git status` y actualiza con `git pull --ff-only origin main` únicamente si no hay cambios locales pendientes. No uses `git reset --hard`.
+2. Abre Windows PowerShell con `powershell.exe -NoProfile`. Desde cualquier ubicación inicia el curso usando el bloque siguiente; indica la ruta completa de `AB-650` en tu copia local:
+
+```powershell
+. {
+$ab650Folder = (Read-Host 'Ruta COMPLETA de la carpeta del curso (contiene index.html)').Trim().Trim('"')
+if ($ab650Folder -notmatch '^(?:[A-Za-z]:\\|\\\\)') { throw 'Indica una ruta absoluta de Windows.' }
+if (!(Test-Path -LiteralPath $ab650Folder -PathType Container)) { throw "Carpeta no encontrada: $ab650Folder" }
+foreach ($ab650File in @('index.html','lab-00\template\demo-01-licencias\index.html')) {
+    if (!(Test-Path -LiteralPath (Join-Path $ab650Folder $ab650File) -PathType Leaf)) { throw "Falta $ab650File. Verifica la carpeta y los archivos del repositorio." }
+}
+if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Se requiere PowerShell 5.1 o posterior, segun los requisitos del demo.' }
+Set-Location -LiteralPath $ab650Folder -ErrorAction Stop
+Get-Location
+Start-Process .\index.html
+}
+```
+
+3. En el panel aplica **tu dominio real** y elige el demo. Cada demo muestra su ruta, requisitos y Paso 0; los botones de copia preparan la carpeta desde cualquier ubicación. Usa ese bloque en cada ventana nueva. Si abres la página en línea, especifica la carpeta local clonada o déjala en blanco para que PowerShell la solicite.
+4. Ejecuta lectura/validación antes de una acción de escritura. Usa una sesión por servicio/actor cuando el demo lo indique. Mantén variables en la sesión entre pasos y conserva los archivos locales para limpieza. No publiques claves, códigos, archivos de configuración o estado.
+
+| Mensaje | Qué comprobar |
+|---|---|
+| Script no reconocido | Paso 0 y `Test-Path -LiteralPath '.\scripts\archivo.ps1'`; no ejecutar desde otro laboratorio. |
+| Archivo o CSV faltante | Revisa la carpeta y actualiza el repositorio; usa el archivo de entrada especificado. |
+| Get-MgUser no reconocido | Comprueba el módulo Microsoft.Graph.Users; instala si está autorizado y abre una consola limpia. |
+| No connection available | Conecta de nuevo al servicio correcto, comprueba la identidad y continúa en esa misma ventana. |
+| 404 de un UPN | Confirma el UPN exacto en el inventario; no uses el ejemplo como si fuera una cuenta. |
+| Licencias insuficientes | Revisa pendientes frente a disponibles; no fuerces ni retires asignaciones de terceros. |
+| 403, MFA, consentimiento o servicio degradado | Revisa permisos, identidad, políticas y Service Health; no elimines controles para avanzar. |
+
 ## Iniciar el panel
 
 Clona o actualiza el repositorio, abre esta carpeta en PowerShell y ejecuta:

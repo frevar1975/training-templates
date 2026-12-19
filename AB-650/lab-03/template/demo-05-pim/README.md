@@ -1,10 +1,36 @@
 # Demo 03.5 — Privileged Identity Management (PIM)
 
+## Paso 0 — Ubicación y comprobación previa (obligatorio)
+
+**Carpeta relativa a la raíz del curso:** `lab-03\template\demo-05-pim`. No importa en qué carpeta se instaló el repositorio; no copies rutas de otra máquina. Abre Windows PowerShell 5.1 con `powershell.exe -NoProfile` (salvo que el demo indique otra versión). Ejecuta el siguiente bloque completo desde cualquier carpeta. Escribe la ruta absoluta de esta demo, la que contiene su `index.html`. Alternativamente, desde el panel local, usa **Copiar preparación**; detecta la carpeta y los botones de los pasos incluyen la comprobación.
+
+```powershell
+. {
+$ab650Folder = (Read-Host 'Ruta COMPLETA de la carpeta de este demo (contiene index.html)').Trim().Trim('"')
+if ($ab650Folder -notmatch '^(?:[A-Za-z]:\\|\\\\)') { throw 'Indica una ruta absoluta de Windows.' }
+if (!(Test-Path -LiteralPath $ab650Folder -PathType Container)) { throw "Carpeta no encontrada: $ab650Folder" }
+foreach ($ab650File in @('index.html','scripts\Invoke-PimDemo.ps1','scripts\Restore-PimDemo.ps1')) {
+    if (!(Test-Path -LiteralPath (Join-Path $ab650Folder $ab650File) -PathType Leaf)) { throw "Falta $ab650File. Verifica la carpeta y los archivos del repositorio." }
+}
+if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Se requiere PowerShell 5.1 o posterior, segun los requisitos del demo.' }
+Set-Location -LiteralPath $ab650Folder -ErrorAction Stop
+Get-Location
+foreach ($ab650Module in @('Microsoft.Graph.Authentication')) {
+    if (!(Get-Module -ListAvailable -Name $ab650Module)) { Write-Warning "Modulo faltante: $ab650Module. Revisa los requisitos antes de continuar." }
+}
+}
+```
+
+Si aparece un módulo faltante, instálalo solo con autorización: `Install-Module -Name <nombre> -Scope CurrentUser -Repository PSGallery` (sustituye el marcador por el nombre). No cambies globalmente la política de ejecución ni ignores errores. Si hay conflicto de ensamblados, usa una ventana limpia por servicio y repite Paso 0. Después de comprobar la ubicación, los scripts se ejecutan con `.\scripts\...` desde esta carpeta. Todas las variables y funciones de pasos previos deben permanecer en la misma sesión; al cambiar de ventana repite los pasos de conexión e inicialización. Confirma siempre la identidad y tenant antes de aplicar. Los archivos de estado y configuraciones locales no deben publicarse.
+
+**Prerrequisito específico:** Usa ventanas separadas por actor, vuelve a comprobar /me, MFA, aprobación y archivo de ejecución. Conserva respaldo/estado en LOCALAPPDATA hasta restaurar reglas y CA; no compartas JSON de estado ni códigos.
+
+
 **Problema → solución → demo.** Una persona necesita revisar el Centro de mensajes sin acceso administrativo permanente. Un administrador configura la elegibilidad y una segunda identidad decide si autoriza cuatro horas de acceso. El solicitante devuelve el privilegio antes de vencer.
 
 ## Abrir la guía
 
-Desde la raíz del curso: `Start-Process .\lab-03\template\demo-05-pim\index.html`. El panel central transmite el dominio; introduce también el alias del administrador y los tres alias de prueba. No pegues contraseñas, tokens, códigos MFA, QR ni los JSON locales en Git.
+Desde la carpeta de este demo (realiza Paso 0): `Start-Process .\index.html`. El panel central transmite el dominio; introduce también el alias del administrador y los tres alias de prueba. No pegues contraseñas, tokens, códigos MFA, QR ni los JSON locales en Git.
 
 ## Prerrequisitos y límites
 
@@ -15,13 +41,13 @@ Desde la raíz del curso: `Start-Process .\lab-03\template\demo-05-pim\index.htm
 - Copia original y estado por ejecución en %LOCALAPPDATA%\AB650\PIM; conservarlos para recuperación. `Prepare` sin Apply inspecciona; los cambios requieren `-Apply` y una palabra de confirmación. El archivo predeterminado impide iniciar otro ciclo hasta revisar el anterior. Para otra clase selecciona explícitamente un archivo de ejecución nuevo después del cierre y conserva el anterior.
 - Activa MFA con Authenticator. Registrar un método no equivale a satisfacer MFA al autenticarse. No desactivar controles de seguridad para solucionar errores.
 
-## Comandos desde la raíz del curso
+## Comandos desde la carpeta del demo
 
 ```powershell
 $tenant = Read-Host 'Dominio .onmicrosoft.com'
 $admin = Read-Host 'Alias del administrador sin dominio'
-$script = '.\lab-03\template\demo-05-pim\scripts\Invoke-PimDemo.ps1'
-$restore = '.\lab-03\template\demo-05-pim\scripts\Restore-PimDemo.ps1'
+$script = '.\scripts\Invoke-PimDemo.ps1'
+$restore = '.\scripts\Restore-PimDemo.ps1'
 $runFile = Join-Path $env:LOCALAPPDATA "AB650\PIM\Demo03-5-$tenant.json"
 $cfg = @{Tenant=$tenant;AdminAlias=$admin;RunFile=$runFile;RequesterAlias='JoniS';ApproverAlias='LynneR';SecondApproverAlias='PattiF'}
 

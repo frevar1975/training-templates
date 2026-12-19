@@ -38,4 +38,69 @@ function setResult(id,ok,yes,no){const el=document.getElementById(id+'Result');e
 function show(){const out=model(persona.value,internal.checked,rcd.checked,otherCopy.checked);setResult('direct',out.direct,'Permitido según los permisos simulados.','Denegado por falta de permiso en el modelo.');setResult('global',out.global,'Elegible para búsqueda global y grounding de Copilot, no garantiza un resultado.','No elegible en este modelo por '+(out.direct?'RCD, tras propagación.':'falta de acceso.'));setResult('context',out.context,'El contexto del sitio / documento ya abierto conserva su acceso permitido.','No se puede acceder al contenido del sitio.');setResult('other',out.other,'Puede aparecer desde la otra ubicación: RCD es por sitio.','No se considera otra copia accesible en el escenario.');document.getElementById('conclusion').textContent=rcd.checked&&out.direct?'Conclusión: RCD limita descubrimiento sin quitar el acceso directo.':!out.direct?'Conclusión: la autorización es independiente de RCD.':'Conclusión: el contenido autorizado puede ser elegible para descubrimiento global.';}
 for(const control of [persona,internal,rcd,otherCopy])control.addEventListener('change',show);document.getElementById('reset').addEventListener('click',()=>{persona.value='patti';internal.checked=false;rcd.checked=false;otherCopy.checked=false;show()});show();
 document.querySelectorAll('.quiz').forEach(b=>b.addEventListener('click',()=>{const f=document.getElementById('quizFeedback');f.textContent=b.dataset.answer==='rcd'?'Correcto: RCD conserva acceso autorizado mientras restringe descubrimiento global.':b.dataset.answer==='rac'?'RAC limita el acceso por grupo, no es el objetivo solicitado.':'No: retirar Read a Finanzas impediría el acceso legítimo.';f.style.color=b.dataset.answer==='rcd'?'#146b3d':'#a13520'}));
-</script></body></html>
+</script><script>
+;(function installPage(meta){
+const {files,modules,relative,note,root}=meta;
+const q=s=>"'"+s.replace(/'/g,"''")+"'";
+const absolute=s=>/^(?:[A-Za-z]:\\|\\\\)/.test(s)&&!(/[\r\n]/.test(s));
+function localFolder(){
+ try{if(location.protocol!=='file:')return '';const u=new URL('.',location.href);const path=decodeURIComponent(u.pathname).replace(/\//g,'\\');const v=u.hostname?'\\\\'+u.hostname+path:path.replace(/^\\(?=[A-Za-z]:\\)/,'');return absolute(v)?v.replace(/\\+$/,''):'';}catch{return ''}
+}
+const panel=document.createElement('section');panel.id='ab650-preflight';panel.style.cssText='margin:16px auto;padding:18px;border:1px solid #8995a5;border-left:4px solid #2563eb;border-radius:12px;max-width:1160px;box-sizing:border-box;background:#eef4fb;color:#172b44;font-family:system-ui,sans-serif';
+panel.innerHTML='<h2 style="margin:0 0 8px;color:#172b44;font-size:1.25rem">Paso 0 · Preparar la consola</h2><p style="margin:6px 0">Ruta relativa al curso: <strong id="ab650-relative"></strong></p><label for="ab650-folder" style="display:block;font-weight:600">Carpeta local completa (Windows)</label><input id="ab650-folder" type="text" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;margin:6px 0;padding:10px;background:white;color:#172b44;border:1px solid #8798ac;border-radius:6px"><p id="ab650-folder-note" style="font-size:.88rem;margin:6px 0"></p><p id="ab650-req" style="font-size:.88rem;margin:6px 0"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="ab650-setup" type="button" style="padding:9px 13px;border:0;border-radius:7px;background:#2159a5;color:white;cursor:pointer">Copiar preparación</button><button id="ab650-show" type="button" style="padding:9px 13px;border:1px solid #8798ac;border-radius:7px;background:white;color:#172b44;cursor:pointer">Ver comando</button></div><p id="ab650-result" role="status" aria-live="polite" style="font-size:.9rem;margin:10px 0 0"></p><pre id="ab650-preview" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;background:#172b44;color:#fff;padding:12px;border-radius:6px;margin:10px 0 0;max-height:300px;overflow:auto"></pre><p id="ab650-specific" style="margin:10px 0 0;font-size:.92rem"></p>';
+const host=document.querySelector('main')||document.body;
+host.prepend(panel);
+const by=id=>document.getElementById(id), field=by('ab650-folder'),result=by('ab650-result'),preview=by('ab650-preview');
+by('ab650-relative').textContent=relative||'Raíz del curso';
+by('ab650-req').textContent=(modules.length?'Módulos a revisar: '+modules.join(', ')+'. ':'')+'Archivos: '+files.join(', ')+'.';
+by('ab650-specific').textContent=note;
+field.placeholder='Ejemplo: C:\\Mis cursos\\'+(relative||'AB-650').replace(/\//g,'\\');
+field.value=localFolder();
+by('ab650-folder-note').textContent=field.value?'Ruta detectada desde la página local. Si cambias de máquina, se vuelve a detectar.':'Si abriste la guía en línea, pega la ruta local de esta carpeta o déjala vacía: PowerShell la solicitará.';
+function base(includeModules){
+ const path=field.value.trim().replace(/^"|"$/g,'');
+ if(path&&!absolute(path))throw Error('Escribe una ruta absoluta de Windows o deja el campo vacío.');
+ const a=[path?'$ab650Folder = '+q(path):"$ab650Folder = (Read-Host 'Ruta COMPLETA de esta carpeta (contiene index.html)').Trim().Trim('\"')",
+ "if ($ab650Folder -notmatch '^(?:[A-Za-z]:\\\\|\\\\\\\\)') { throw 'Indica una ruta absoluta de Windows.' }",
+ 'if (!(Test-Path -LiteralPath $ab650Folder -PathType Container)) { throw "Carpeta no encontrada: $ab650Folder" }',
+ 'foreach ($ab650File in @('+files.map(q).join(',')+')) {',
+ '    if (!(Test-Path -LiteralPath (Join-Path $ab650Folder $ab650File) -PathType Leaf)) { throw "Falta $ab650File. Revisa la carpeta y actualiza el repositorio." }',
+ '}',"if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Se requiere PowerShell 5.1 o posterior, segun el demo.' }",
+ 'Set-Location -LiteralPath $ab650Folder -ErrorAction Stop','Get-Location'];
+ if(includeModules&&modules.length)a.push('foreach ($ab650Module in @('+modules.map(q).join(',')+')) {','    if (!(Get-Module -ListAvailable -Name $ab650Module)) { Write-Warning "Modulo faltante: $ab650Module. Revisa los requisitos antes de continuar." }','}');
+ return a.join('\n');
+}
+function block(s){return '. {\n'+s+'\n}';}
+function setup(){return block(base(true)+(root?'\nStart-Process .\\index.html':''));}
+async function copy(value,button){
+ preview.textContent=value;
+ try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{const a=document.createElement('textarea');a.value=value;a.style.cssText='position:fixed;opacity:0;';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}finally{a.remove()}if(!ok)throw Error('copy');}result.textContent='Copiado. Pega el bloque completo en PowerShell y comprueba la salida.';const old=button.textContent;button.textContent='Copiado';setTimeout(()=>button.textContent=old,1500);}
+ catch{preview.hidden=false;result.textContent='El navegador no permite copiar. Selecciona el bloque completo mostrado abajo y copia con Ctrl+C.';preview.scrollIntoView({block:'nearest'});}
+}
+by('ab650-setup').addEventListener('click',()=>{try{copy(setup(),by('ab650-setup'))}catch(e){result.textContent=e.message}});
+by('ab650-show').addEventListener('click',()=>{try{preview.textContent=setup();preview.hidden=!preview.hidden;}catch(e){result.textContent=e.message}});
+if(root){
+ document.querySelectorAll('a.go').forEach(a=>{const path=(a.dataset.demoPath||a.getAttribute('href')||'').split('#')[0].replace(/\/index\.html$/,'');if(path){const p=document.createElement('p');p.style.cssText='font:12px monospace;overflow-wrap:anywhere;margin:8px 0';p.textContent='Carpeta: '+path;a.before(p);}});
+ return;
+}
+for(const id of ['folder','workingDir']){const s=by(id);if(s&&[...s.options].some(o=>o.value==='demo')){s.value='demo';s.dispatchEvent(new Event('change'));s.disabled=true;const option=s.options[s.selectedIndex];option.textContent='Automática: carpeta de este demo';}}
+const info=document.createElement('p');info.style.cssText='margin:10px 0 0;font-size:.9rem';info.textContent='Los botones de los pasos copian también la preparación de carpeta. Si pegas el código manualmente, ejecuta primero Paso 0. Mantén la misma sesión para variables y funciones; al abrir una ventana nueva, repite Paso 0 y el paso de conexión/variables. Instala solo módulos faltantes aprobados por el instructor; no mezcles Graph, Teams y Exchange en una sesión con conflictos.';panel.append(info);
+function source(b){if(b.dataset.code)return by(b.dataset.code);if(/^copy\d+$/.test(b.id))return by('cmd'+b.id.slice(4));if(b.classList.contains('copy'))return b.closest('.cmd,.codebox')?.querySelector('pre code,pre,code');return null;}
+function fullCode(code){
+ let cmd=code.trim();
+ const t=(by('demoTenant')||by('tenant'))?.value.trim()||'';
+ const valid=/^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*)+$/.test(t)&&! /^(?:tu-tenant|yourtenant|your-tenant|tenant-example)\./i.test(t);
+ const needsTenant=/\$(?:\{tenant\}|tenant\b)|(?:TU-TENANT|yourtenant)\.onmicrosoft\.com/i.test(cmd);
+ let pre=base(false);
+ if(needsTenant){
+     if(valid)pre+='\n$tenant = '+q(t);
+     else {pre+="\n$tenant = (Read-Host 'Dominio real del tenant autorizado').Trim()\nif ($tenant -notmatch '^[A-Za-z0-9][A-Za-z0-9-]*(?:\\.[A-Za-z0-9][A-Za-z0-9-]*)+$' -or $tenant -match '^(tu-tenant|yourtenant|your-tenant)\\.') { throw 'Dominio no valido o de ejemplo.' }";cmd=cmd.replace(/(?:TU-TENANT|yourtenant)\.onmicrosoft\.com/gi,'$tenant');}
+ }
+ // The original folder switch stays at demo, so all script paths use .\scripts.
+ if(/Preparar-Identidades\.ps1/i.test(cmd))pre+="\nif (!(Test-Path -LiteralPath '.\\config.local.json' -PathType Leaf)) { throw 'Primero crea y revisa config.local.json en el paso de configuracion.' }";
+ return block(pre+'\n\n'+cmd);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.id.startsWith('ab650-'))return;const src=source(b);if(!src)return;e.preventDefault();e.stopImmediatePropagation();try{copy(fullCode(src.textContent),b)}catch(err){result.textContent=err.message;panel.scrollIntoView({block:'nearest'});}},true);
+})({"relative":"lab-02/template/demo-05-rcd","files":["index.html","scripts\\Get-RcdReadiness.ps1"],"modules":["Microsoft.Online.SharePoint.PowerShell","Microsoft.Graph.Authentication"],"note":"Dos ventanas independientes: A SPO y B Graph. El sitio y grupos de Demo 02.4 deben existir. Si no se confirma licenciamiento Copilot/SAM, solo lectura y simulación.","root":false});
+</script>
+</body></html>

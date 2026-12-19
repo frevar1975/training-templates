@@ -1,16 +1,38 @@
 # Demo 03.4 — Unidades administrativas y Helpdesk
 
+## Paso 0 — Ubicación y comprobación previa (obligatorio)
+
+**Carpeta relativa a la raíz del curso:** `lab-03\template\demo-04-unidades-administrativas`. No importa en qué carpeta se instaló el repositorio; no copies rutas de otra máquina. Abre Windows PowerShell 5.1 con `powershell.exe -NoProfile` (salvo que el demo indique otra versión). Ejecuta el siguiente bloque completo desde cualquier carpeta. Escribe la ruta absoluta de esta demo, la que contiene su `index.html`. Alternativamente, desde el panel local, usa **Copiar preparación**; detecta la carpeta y los botones de los pasos incluyen la comprobación.
+
+```powershell
+. {
+$ab650Folder = (Read-Host 'Ruta COMPLETA de la carpeta de este demo (contiene index.html)').Trim().Trim('"')
+if ($ab650Folder -notmatch '^(?:[A-Za-z]:\\|\\\\)') { throw 'Indica una ruta absoluta de Windows.' }
+if (!(Test-Path -LiteralPath $ab650Folder -PathType Container)) { throw "Carpeta no encontrada: $ab650Folder" }
+foreach ($ab650File in @('index.html','scripts\Invoke-AdministrativeUnitDemo.ps1')) {
+    if (!(Test-Path -LiteralPath (Join-Path $ab650Folder $ab650File) -PathType Leaf)) { throw "Falta $ab650File. Verifica la carpeta y los archivos del repositorio." }
+}
+if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Se requiere PowerShell 5.1 o posterior, segun los requisitos del demo.' }
+Set-Location -LiteralPath $ab650Folder -ErrorAction Stop
+Get-Location
+foreach ($ab650Module in @('Microsoft.Graph.Authentication')) {
+    if (!(Get-Module -ListAvailable -Name $ab650Module)) { Write-Warning "Modulo faltante: $ab650Module. Revisa los requisitos antes de continuar." }
+}
+}
+```
+
+Si aparece un módulo faltante, instálalo solo con autorización: `Install-Module -Name <nombre> -Scope CurrentUser -Repository PSGallery` (sustituye el marcador por el nombre). No cambies globalmente la política de ejecución ni ignores errores. Si hay conflicto de ensamblados, usa una ventana limpia por servicio y repite Paso 0. Después de comprobar la ubicación, los scripts se ejecutan con `.\scripts\...` desde esta carpeta. Todas las variables y funciones de pasos previos deben permanecer en la misma sesión; al cambiar de ventana repite los pasos de conexión e inicialización. Confirma siempre la identidad y tenant antes de aplicar. Los archivos de estado y configuraciones locales no deben publicarse.
+
+**Prerrequisito específico:** Completa Demo 03.1; comprueba rol, pertenencia a AU y cuentas de control. No delegues a una identidad con otros privilegios sin evaluar.
+
+
 **Problema → solución → demo.** Un técnico de soporte debe restablecer contraseñas solo en su región.
 
 ## Abrir la guía
 
-Desde la raíz del curso:
+Desde la carpeta de este demo (realiza Paso 0): `Start-Process .\index.html`.
 
-```powershell
-Start-Process .\lab-03\template\demo-04-unidades-administrativas\index.html
-```
-
-Desde la carpeta del demo: `Start-Process .\index.html`. Introduce el dominio en el índice o en esta guía y verifica la carpeta de PowerShell. El alias de Allan es configurable (por defecto `adeyoung`; algunos tenants usan `AllanD`).
+Desde la carpeta del demo: `Start-Process .\index.html`. Introduce el dominio en el índice o en esta guía y ejecuta Paso 0. El alias de Allan es configurable (por defecto `adeyoung`; algunos tenants usan `AllanD`).
 
 ## Prerrequisitos
 
@@ -19,12 +41,12 @@ Desde la carpeta del demo: `Start-Process .\index.html`. Introduce el dominio en
 - El script comprueba nombres, unidad marcada, pertenencia, plan de licencia y roles. Las consultas transitivas usan Graph beta (eventualmente consistente). Si hay asignaciones ajenas, detén el escenario y revisa; nunca las retires para forzar el ejercicio.
 - Los modos de cambio exigen `-Apply` y palabra de confirmación. Se conecta explícitamente al tenant en cada ejecución. Inspecciona el script antes de ejecutar. No hay contraseñas ni IDs preconfigurados.
 
-## Comandos desde la raíz del curso
+## Comandos desde la carpeta del demo
 
 ```powershell
 $tenant = Read-Host 'Dominio real .onmicrosoft.com'
 $alias = Read-Host 'Alias de Allan (ej. adeyoung)'
-$script = '.\lab-03\template\demo-04-unidades-administrativas\scripts\Invoke-AdministrativeUnitDemo.ps1'
+$script = '.\scripts\Invoke-AdministrativeUnitDemo.ps1'
 
 & $script -Tenant $tenant -HelpdeskAlias $alias -Mode Inspect
 & $script -Tenant $tenant -HelpdeskAlias $alias -Mode Setup -Apply
