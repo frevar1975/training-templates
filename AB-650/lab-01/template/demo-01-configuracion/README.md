@@ -96,3 +96,50 @@ Adaptación del primer ejercicio del Lab 1 para un tenant de práctica E5. El la
 - [Lab 1: Operate the Microsoft 365 tenant](https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/01-operate-microsoft-365-tenant.html)
 - [Microsoft Graph: obtener la configuración de informes](https://learn.microsoft.com/en-us/graph/api/adminreportsettings-get)
 - [Microsoft Graph: propiedad displayConcealedNames](https://learn.microsoft.com/en-us/graph/api/resources/adminreportsettings)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Validar sesión del portal (Parcial)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Microsoft 365 admin center → Cuenta y organización.
+- **En pantalla:** Inicia sesión con la cuenta autorizada de lectura. Revisa que el tenant sea el solicitado; los scopes de Graph se inspeccionan por comandos.
+- **Evidencia:** Identidad y directorio correctos.
+- [Documentación oficial: Privacidad de informes](https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports).
+
+### Paso 2 — Consultar perfil (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Configuración → Configuración de la organización → Perfil de organización.
+- **En pantalla:** Abre Información de la organización; observa datos generales y compara con Entra ID > Información general. Algunos atributos Graph no se muestran juntos.
+- **Evidencia:** Nombre y datos disponibles coinciden; no guardar cambios.
+- [Documentación oficial: Privacidad de informes](https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports).
+
+### Paso 3 — Revisar dominios (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Configuración → Dominios → Dominio.
+- **En pantalla:** Identifica dominio predeterminado e inicial onmicrosoft.com a partir del inventario visible; confirma en Entra o Graph si no aparece el indicador inicial.
+- **Evidencia:** Lista y dominio por defecto, no confundir inicial con predeterminado.
+- [Documentación oficial: Registros DNS](https://learn.microsoft.com/microsoft-365/admin/get-help-with-domains/information-for-dns-records).
+
+### Paso 4 — Inspeccionar privacidad (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Configuración → Configuración de la organización → Servicios → Informes / Reports.
+- **En pantalla:** Lee la opción de ocultar nombres de usuarios, grupos y sitios. No alternes ni guardes la opción en el tenant real.
+- **Evidencia:** Estado de la casilla se corresponde con displayConcealedNames.
+- [Documentación oficial: Privacidad de informes](https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports).
+
+### Paso 5 — Comparar con la política ficticia (Simulación)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Configuración de la organización → Servicios → Informes.
+- **En pantalla:** Presenta el estado observado y la política ficticia del ejercicio; analiza qué ocurriría si cambiara la casilla, sin guardarla. Usa el resultado simulado del script para comparar.
+- **Evidencia:** Conclusión conforme/no conforme, sin modificar privacidad.
+- [Documentación oficial: Privacidad de informes](https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports).
+
+### Paso 6 — Repetir diagnóstico (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Informes → Uso → Configuración de la organización.
+- **En pantalla:** Vuelve a observar el ajuste y el informe de uso si el rol lo permite; conserva la comparación ficticia en clase.
+- **Evidencia:** El estado real no cambia durante el ensayo.
+- [Documentación oficial: Privacidad de informes](https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports).

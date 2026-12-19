@@ -67,3 +67,57 @@ Ejemplo: 25 licencias totales, 18 asignadas antes y 14 después de retirar 4 asi
 - [Asignar o retirar licencias](https://learn.microsoft.com/microsoft-365/admin/manage/remove-licenses-from-users)
 - [Set-MgUserLicense](https://learn.microsoft.com/powershell/module/microsoft.graph.users.actions/set-mguserlicense)
 - [Términos de Microsoft 365 Developer](https://learn.microsoft.com/office/developer-program/terms-and-conditions)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Preparar equipo (Preparación local)
+
+- **Ruta:** Explorador / simulador local → Explorador de archivos → Carpeta del demo → Windows PowerShell.
+- **En pantalla:** Ubica index.html y scripts; abre una consola nueva. Revisa los módulos con el comando de este paso: no hay equivalente de inventario en los centros de administración.
+- **Evidencia:** Archivos presentes; versión y módulos comprobados por PowerShell.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).
+
+### Paso 2 — Comprobar identidad (Parcial)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Microsoft Entra → Información general → Cuenta activa.
+- **En pantalla:** Abre el portal e inicia sesión como administrador del laboratorio. Mira la cuenta del menú superior y el directorio actual. Esto no concede ni comprueba scopes de Graph.
+- **Evidencia:** La cuenta y el directorio corresponden al tenant configurado.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).
+
+### Paso 3 — Identificar organización (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Información general → Información básica.
+- **En pantalla:** Revisa nombre, identificador del tenant y dominio principal; abre Nombres de dominio personalizados o Microsoft 365 > Configuración > Dominios para contrastar los dominios.
+- **Evidencia:** Nombre y dominio esperados; en el informe no mostrar IDs reales.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).
+
+### Paso 4 — Inventariar licencias (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación / Billing → Licencias / Licenses → Producto E5.
+- **En pantalla:** Selecciona el producto exacto y revisa licencias asignadas y disponibles; confirma que es el SKU de práctica.
+- **Evidencia:** Totales coherentes con el inventario; no se amplía la capacidad.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).
+
+### Paso 5 — Localizar usuario (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Usuarios → Usuarios activos → Usuario → Licencias y aplicaciones.
+- **En pantalla:** Busca la cuenta por UPN exacto; revisa estado, producto y origen de la asignación en Facturación > Licencias.
+- **Evidencia:** Cuenta existente y origen directo o por grupo identificado.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).
+
+### Paso 6 — Liberar una licencia (Acción alternativa)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Producto exacto → Asignaciones directas.
+- **En pantalla:** Solo tras autorización, identifica una asignación directa de la cuenta ficticia, usa la acción de desasignación y confirma. Nunca retires licencias de producción, por grupo o de tu sesión activa.
+- **Evidencia:** La asignación directa desaparece; no se elimina la cuenta.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).
+
+### Paso 7 — Verificar capacidad (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Producto E5.
+- **En pantalla:** Actualiza la página y revisa consumidas/disponibles; verifica también al usuario en Usuarios activos.
+- **Evidencia:** Capacidad recuperada si no hay otro cambio simultáneo.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).

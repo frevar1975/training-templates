@@ -63,3 +63,36 @@ El alta y lectura de las cuentas de prueba se verificaron durante la preparació
 ## Referencias
 
 - [Crear usuario — Microsoft Graph](https://learn.microsoft.com/graph/api/user-post-users)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Validar archivo (Parcial)
+
+- **Ruta:** Explorador / simulador local → Explorador → data/new-hires.csv → Editor de texto o Excel.
+- **En pantalla:** Revisa alias y nombres; usa el comando para validación completa. Si deseas alta masiva vía Entra, descarga su propia plantilla desde Usuarios > Bulk create; este CSV no se sube tal cual.
+- **Evidencia:** Cinco filas únicas; no incluir contraseñas en el repositorio.
+- [Documentación oficial: Alta masiva y plantilla CSV](https://learn.microsoft.com/en-us/entra/identity/users/users-bulk-add).
+
+### Paso 2 — Consultar directorio (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Todos los usuarios → Buscar UPN.
+- **En pantalla:** Busca cada uno de los cinco UPN exactos del CSV y comprueba si existen. No confundir nombre visible con identidad única.
+- **Evidencia:** Inventario de faltantes y existentes.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).
+
+### Paso 3 — Crear solo faltantes (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Nuevo usuario → Crear usuario.
+- **En pantalla:** Por cada fila ausente, usa nombre y UPN del CSV, departamento AB650 Lab 3 y desmarca Account enabled para mantener la cuenta bloqueada. No asignes licencia ni roles. En Bulk create usa la plantilla oficial, no el CSV del demo; si no garantiza cuentas deshabilitadas, usa alta individual.
+- **Evidencia:** Cada cuenta existe y permanece bloqueada, sin licencia.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).
+
+### Paso 4 — Verificar por usuario (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Cuenta de prueba → Información general y Propiedades.
+- **En pantalla:** Revisa UPN, Object ID, estado de cuenta, departamento, roles y licencias; compara con CSV, anotando solo IDs localmente.
+- **Evidencia:** Cinco cuentas previstas, sin acceso activo ni licenciamiento.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).

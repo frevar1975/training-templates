@@ -104,3 +104,64 @@ El ensayo confirmó la creación del sitio, los grupos y miembros (Patti en Fina
 - [Descargar driveItem](https://learn.microsoft.com/graph/api/driveitem-get-content?view=graph-rest-1.0)
 - [Cargar driveItem](https://learn.microsoft.com/graph/api/driveitem-put-content?view=graph-rest-1.0)
 - [Diagnosticar acceso denegado](https://learn.microsoft.com/en-us/troubleshoot/sharepoint/sharing-and-permissions/error-403-forbidden)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Conectar a administración (Parcial)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Microsoft 365 admin center → Centros de administración → SharePoint → Active sites.
+- **En pantalla:** Inicia sesión con el administrador SharePoint. Verifica el dominio del sitio; módulo y Connect-SPOService son preparaciones exclusivas PowerShell.
+- **Evidencia:** Centro accesible con el tenant correcto.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 2 — Crear sitio y grupos (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Active sites → Create → Communication site → AB650-Finance-Review → Permisos del sitio → Permisos avanzados.
+- **En pantalla:** Crea el sitio solo si falta y luego grupos AB650-Review-Finance y AB650-Review-Internal. Agrega Patti a Finance y Diego/Nestor a Internal. Finance Read; Internal sin Read en la línea base. Usa permisos avanzados y conserva la membresía, no compartas directamente el sitio con Diego.
+- **Evidencia:** Sitio dedicado y grupos/membresías exactos; Finance Read, Internal sin nivel.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 3 — Copiar documento (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Sitio raíz → Documentos → A365Lab/documents/finance → Contoso_Finance_Policy.docx → Copiar a.
+- **En pantalla:** Selecciona el DOCX del curso y copia al sitio AB650-Finance-Review, biblioteca Documentos. Si Copiar a no permite el destino, descarga y carga solo esa copia en el sitio autorizado. No sobrescribir si existe; abrir ambas para comparar. La comprobación XML SHA-256 requiere el script.
+- **Evidencia:** Documento visible en destino; comprobación visual no certifica identidad del XML.
+- [Documentación oficial: Uso compartido de archivos](https://support.microsoft.com/en-gb/sharepoint/sharepoint-sharing-and-permissions/share-sharepoint-files-or-folders).
+
+### Paso 4 — Conceder exposición controlada (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → AB650-Finance-Review → Configuración → Permisos del sitio → Permisos avanzados → AB650-Review-Internal.
+- **En pantalla:** Selecciona el grupo de prueba, asigna Read mediante Grant Permissions/Edit User Permissions según estado. Si el grupo sin roles no aparece, resuélvelo por nombre desde el diálogo. No concedas Edit ni accesos directos.
+- **Evidencia:** Internal Read, Finance sigue Read.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 5 — Validar acceso antes (Lectura)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Permisos avanzados → Check Permissions → Diego Siciliani; sesión InPrivate → Documentos.
+- **En pantalla:** Comprueba Read por Internal y abre el documento como Diego en sesión propia. Revisa propagación y permisos efectivos si falla.
+- **Evidencia:** Lectura por membresía; captura sin datos sensibles.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 6 — Retirar permiso excesivo (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Permisos avanzados → AB650-Review-Internal → Remove User Permissions o Edit User Permissions.
+- **En pantalla:** Retira solo el nivel Read del grupo en ese sitio. Conserva el grupo, sus miembros y el permiso de Finance. Si hay otros niveles, detente antes de retirar.
+- **Evidencia:** Internal sin Read y Finance Read.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 7 — Validar después (Lectura)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Permisos avanzados → Check Permissions → Diego; Patti → Sesión InPrivate.
+- **En pantalla:** Verifica los dos usuarios; Diego no debería obtener acceso por Internal y Patti conserva lectura por Finance. Comprueba asignaciones alternativas/links.
+- **Evidencia:** Separación real de permisos; no asumir denegación si existe otra ruta.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 8 — Repetición del escenario (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Permisos avanzados → Grant Permissions → AB650-Review-Internal.
+- **En pantalla:** Solo al comenzar otra práctica vuelve a dar Read a Internal y verifica; retíralo al cierre. No recrees el sitio, grupos o documento.
+- **Evidencia:** Ciclo controlado reproducible.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).

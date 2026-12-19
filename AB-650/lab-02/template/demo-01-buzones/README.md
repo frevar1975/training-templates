@@ -88,3 +88,57 @@ Se confirmó configuración de ambas delegaciones en PowerShell/portal (Full Acc
 - https://learn.microsoft.com/en-us/troubleshoot/exchange/administration/wam-integration-issues
 - https://learn.microsoft.com/en-us/troubleshoot/exchange/user-and-shared-mailboxes/delays-provision-mailbox-sync-changes
 - https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/02-enable-collaboration-govern-content.html
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Preparar sesión (Parcial)
+
+- **Ruta:** [Exchange admin center](https://admin.exchange.microsoft.com/) → Exchange admin center → Cuenta activa.
+- **En pantalla:** Abre el EAC en navegador con el administrador autorizado. La versión del módulo y sus dependencias se comprueban exclusivamente con PowerShell.
+- **Evidencia:** EAC accesible para el actor correcto.
+- [Documentación oficial: Buzones compartidos](https://learn.microsoft.com/en-us/exchange/collaboration/shared-mailboxes/create-shared-mailboxes).
+
+### Paso 2 — Conectar visualmente (Parcial)
+
+- **Ruta:** [Exchange admin center](https://admin.exchange.microsoft.com/) → Exchange admin center → Destinatarios / Recipients → Buzones.
+- **En pantalla:** Comprueba la cuenta del menú superior, selecciona el tenant y verifica que puedes listar buzones. Esto no comprueba el token de PowerShell.
+- **Evidencia:** Acceso administrativo del navegador confirmado.
+- [Documentación oficial: Buzones compartidos](https://learn.microsoft.com/en-us/exchange/collaboration/shared-mailboxes/create-shared-mailboxes).
+
+### Paso 3 — Crear buzón compartido (Acción alternativa)
+
+- **Ruta:** [Exchange admin center](https://admin.exchange.microsoft.com/) → Recipients → Mailboxes → Add a shared mailbox.
+- **En pantalla:** Crea AB650 Training Support con alias ab650-training-support solo si no existe. Si ya está, confirma tipo y escenario; comprueba bloqueo de inicio en Microsoft 365. La marca CustomAttribute15 del script no se garantiza por esta ruta.
+- **Evidencia:** Buzón compartido correcto; no se inicia sesión como el buzón.
+- [Documentación oficial: Buzones compartidos](https://learn.microsoft.com/en-us/exchange/collaboration/shared-mailboxes/create-shared-mailboxes).
+
+### Paso 4 — Conceder Full Access (Acción alternativa)
+
+- **Ruta:** [Exchange admin center](https://admin.exchange.microsoft.com/) → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation → Read and manage (Full Access).
+- **En pantalla:** Observa la línea base de ambas delegaciones. Agrega solo a Diego en Full Access y guarda; deja Send As vacío hasta la fase siguiente.
+- **Evidencia:** Diego figura en Full Access sin Send As.
+- [Documentación oficial: Buzones compartidos](https://learn.microsoft.com/en-us/exchange/collaboration/shared-mailboxes/create-shared-mailboxes).
+
+### Paso 5 — Probar apertura (Lectura)
+
+- **Ruta:** [Outlook web](https://outlook.office.com/) → Outlook Web (Diego) → Carpetas → Agregar carpeta o buzón compartido.
+- **En pantalla:** En ventana InPrivate, inicia sesión como Diego. Agrega el buzón; si Abrir otro buzón da AccessDenied/500 usa la vista de carpetas y confirma permisos/propagación.
+- **Evidencia:** Carpetas del buzón accesibles con identidad propia, no permiso de envío.
+- [Documentación oficial: Abrir un buzón compartido](https://support.microsoft.com/es-es/outlook/sharing/open-and-use-a-shared-mailbox-in-outlook).
+
+### Paso 6 — Conceder Send As y probar (Acción alternativa)
+
+- **Ruta:** [Exchange admin center](https://admin.exchange.microsoft.com/) → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation → Send as.
+- **En pantalla:** Agrega Diego en Send As. En Outlook con Diego muestra el campo De y selecciona el buzón; envía exclusivamente un mensaje ficticio a Joni. Verifica recepción y remitente con Joni.
+- **Evidencia:** Full Access y Send As separados; mensaje recibido si la prueba lo confirma.
+- [Documentación oficial: Buzones compartidos](https://learn.microsoft.com/en-us/exchange/collaboration/shared-mailboxes/create-shared-mailboxes).
+
+### Paso 7 — Retirar delegaciones (Acción alternativa)
+
+- **Ruta:** [Exchange admin center](https://admin.exchange.microsoft.com/) → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
+- **En pantalla:** Quita solamente a Diego de Full Access y Send As; vuelve a comprobar ambos paneles tras propagación. No elimines el buzón.
+- **Evidencia:** Ambas asignaciones directas de Diego ausentes.
+- [Documentación oficial: Buzones compartidos](https://learn.microsoft.com/en-us/exchange/collaboration/shared-mailboxes/create-shared-mailboxes).

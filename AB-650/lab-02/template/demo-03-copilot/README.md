@@ -72,3 +72,50 @@ La configuración y retirada fueron verificadas manualmente; el script integrado
 - [Administrar Copilot en reuniones de Teams](https://learn.microsoft.com/en-us/microsoftteams/copilot-teams-transcription)
 - [Grant-CsTeamsMeetingPolicy](https://learn.microsoft.com/powershell/module/microsoftteams/grant-csteamsmeetingpolicy)
 - [Get-CsUserPolicyAssignment](https://learn.microsoft.com/powershell/module/microsoftteams/get-csuserpolicyassignment)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Consultar línea base (Lectura)
+
+- **Ruta:** [Teams admin center](https://admin.teams.microsoft.com/) → Meetings → Meeting policies → Global; Users → Manage users → Megan → Policies.
+- **En pantalla:** Revisa Copilot y Transcription de Global. En Megan verifica política directa y de grupo; si tiene otra asignación, detente.
+- **Evidencia:** Línea base y ausencia de asignación conflictiva.
+- [Documentación oficial: Asignar y retirar políticas de Teams](https://learn.microsoft.com/en-us/microsoftteams/assign-policies-users-and-groups).
+
+### Paso 2 — Crear política (Acción alternativa)
+
+- **Ruta:** [Teams admin center](https://admin.teams.microsoft.com/) → Meetings → Meeting policies → Add.
+- **En pantalla:** Crea AB650-DealRoom-Copilot con descripción AB650 Lab 2 - Copilot reproducible, o revisa la existente; no edites Global.
+- **Evidencia:** Política personalizada dedicada.
+- [Documentación oficial: Copilot en reuniones](https://learn.microsoft.com/en-us/microsoftteams/copilot-teams-transcription).
+
+### Paso 3 — Exigir transcripción guardada (Acción alternativa)
+
+- **Ruta:** [Teams admin center](https://admin.teams.microsoft.com/) → Meetings → Meeting policies → AB650-DealRoom-Copilot → Recording and transcription / AI.
+- **En pantalla:** Activa Transcription y elige en Copilot On with saved transcript required. Guarda solo la política de prueba.
+- **Evidencia:** Configuración del portal coincide con EnabledWithTranscript y AllowTranscription=True.
+- [Documentación oficial: Copilot en reuniones](https://learn.microsoft.com/en-us/microsoftteams/copilot-teams-transcription).
+
+### Paso 4 — Asignar a Megan (Acción alternativa)
+
+- **Ruta:** [Teams admin center](https://admin.teams.microsoft.com/) → Users → Manage users → Megan Bowen → Policies → Edit / Assign.
+- **En pantalla:** Asigna AB650-DealRoom-Copilot como Meeting policy solo si se confirmó ausencia de otra política y se autorizó la asignación directa.
+- **Evidencia:** Nueva política directa visible tras propagación.
+- [Documentación oficial: Asignar y retirar políticas de Teams](https://learn.microsoft.com/en-us/microsoftteams/assign-policies-users-and-groups).
+
+### Paso 5 — Explicar experiencia del organizador (Parcial)
+
+- **Ruta:** [Microsoft Teams web](https://teams.microsoft.com/) → Teams → Calendario → Reunión de prueba → Opciones de reunión.
+- **En pantalla:** Si Megan cuenta con las licencias necesarias, inspecciona las opciones elegibles de Copilot y transcripción; no grabes a terceros ni afirmes que Copilot funciona sin probarlo. Usa el simulador si no hay licencia.
+- **Evidencia:** Política vs experiencia de reunión distinguidas; resultado real depende de licencia.
+- [Documentación oficial: Copilot en reuniones](https://learn.microsoft.com/en-us/microsoftteams/copilot-teams-transcription).
+
+### Paso 6 — Retirar asignación (Acción alternativa)
+
+- **Ruta:** [Teams admin center](https://admin.teams.microsoft.com/) → Users → Manage users → Megan → Policies → Meeting policy → Remove.
+- **En pantalla:** Quita exclusivamente la asignación directa AB650-DealRoom-Copilot y confirma; revisa asignación por grupo/Global que resulte efectiva. No borres la política.
+- **Evidencia:** Sin asignación directa de prueba, Global intacta.
+- [Documentación oficial: Asignar y retirar políticas de Teams](https://learn.microsoft.com/en-us/microsoftteams/assign-policies-users-and-groups).

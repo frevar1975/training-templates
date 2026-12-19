@@ -113,3 +113,50 @@ Se verificaron los comandos manuales de creación, membresía (incluida promoci�
 - https://learn.microsoft.com/powershell/module/microsoftteams/add-teamchanneluser
 - https://learn.microsoft.com/powershell/module/microsoftteams/remove-teamchanneluser
 - https://learn.microsoft.com/powershell/module/microsoftteams/connect-microsoftteams
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Comprobar sesión de Teams (Parcial)
+
+- **Ruta:** [Teams admin center](https://admin.teams.microsoft.com/) → Teams admin center → Teams → Manage teams.
+- **En pantalla:** Inicia sesión como Teams Administrator autorizado; verifica que puedes ver equipos. Módulo y modo de autenticación de PowerShell se revisan por comando.
+- **Evidencia:** Acceso correcto al tenant.
+- [Documentación oficial: Administrar equipos](https://learn.microsoft.com/en-us/MicrosoftTeams/manage-teams-skypeforbusiness-admin-center).
+
+### Paso 2 — Crear equipo y canal (Acción alternativa)
+
+- **Ruta:** [Microsoft Teams web](https://teams.microsoft.com/) → Teams → Crear equipo privado → AB650-DealRoom → Agregar canal privado Negotiation.
+- **En pantalla:** Usa una cuenta propietaria autorizada; reutiliza el equipo si coincide. Añade Megan/Alex como propietarios de equipo, Isaiah/Lynne/Joni como miembros; crea Negotiation privado y agrega solo Isaiah (promover propietario) y Lynne, más el creador propietario según el escenario.
+- **Evidencia:** Equipo Private, canal Private, roles y descripción del ejercicio.
+- [Documentación oficial: Canales privados](https://support.microsoft.com/es-es/teams/teams-channels/create-a-standard-private-or-shared-channel-in-microsoft-teams).
+
+### Paso 3 — Separar roles (Lectura)
+
+- **Ruta:** [Microsoft Teams web](https://teams.microsoft.com/) → AB650-DealRoom → Administrar equipo → Miembros; Negotiation → Administrar canal.
+- **En pantalla:** Compara miembros del equipo y del canal privado. No presupongas que propietario de equipo es propietario o miembro del canal.
+- **Evidencia:** Megan/Alex/Joni no pertenecen al canal; Isaiah propietario, Lynne miembro.
+- [Documentación oficial: Canales privados](https://support.microsoft.com/es-es/teams/teams-channels/create-a-standard-private-or-shared-channel-in-microsoft-teams).
+
+### Paso 4 — Ver sitio del canal (Lectura)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → SharePoint admin center → Sites → Active sites → AB650-DealRoom → Channel sites → Negotiation.
+- **En pantalla:** Abre el detalle del sitio separado AB650-DealRoom-Negotiation y su asociación. No edites permisos de miembros directamente allí.
+- **Evidencia:** Sitio de canal independiente asociado al equipo.
+- [Documentación oficial: Administrar equipos](https://learn.microsoft.com/en-us/MicrosoftTeams/manage-teams-skypeforbusiness-admin-center).
+
+### Paso 5 — Validar con usuarios (Lectura)
+
+- **Ruta:** [Microsoft Teams web](https://teams.microsoft.com/) → Teams web InPrivate → Isaiah o Joni → AB650-DealRoom.
+- **En pantalla:** En sesiones independientes revisa la lista de canales: Isaiah debe ver Negotiation y Joni no. No uses credenciales ni roles del administrador para la prueba.
+- **Evidencia:** Acceso efectivo comparado, no solo inventario de roles.
+- [Documentación oficial: Canales privados](https://support.microsoft.com/es-es/teams/teams-channels/create-a-standard-private-or-shared-channel-in-microsoft-teams).
+
+### Paso 6 — Repetir sin recrear (Acción alternativa)
+
+- **Ruta:** [Microsoft Teams web](https://teams.microsoft.com/) → Negotiation → Administrar canal → Miembros.
+- **En pantalla:** Para el ciclo opcional, retira solo a Lynne del canal y luego restáurala como miembro, verificando que permanezca en el equipo. No borres equipo/canal.
+- **Evidencia:** Membresía específica restaurada; equipo intacto.
+- [Documentación oficial: Canales privados](https://support.microsoft.com/es-es/teams/teams-channels/create-a-standard-private-or-shared-channel-in-microsoft-teams).

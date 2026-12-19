@@ -93,3 +93,50 @@ La página HTML también ofrece los pasos manuales para demostrar cada etapa, co
 - [Lab 1: Operate the Microsoft 365 tenant](https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/01-operate-microsoft-365-tenant.html)
 - [Configurar SPF para Microsoft 365](https://learn.microsoft.com/es-es/defender-office-365/email-authentication-spf-configure)
 - [Registros DNS externos para Microsoft 365](https://learn.microsoft.com/microsoft-365/enterprise/external-domain-name-system-records)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Consultar DNS (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Configuración → Dominios → Dominio autorizado → Registros DNS.
+- **En pantalla:** Mira los registros esperados y compara con los actuales o la comprobación de estado. La resolución DNS desde el equipo es la obtenida con Resolve-DnsName.
+- **Evidencia:** MX y SPF esperados; distingue configuración de resolución efectiva.
+- [Documentación oficial: Registros DNS](https://learn.microsoft.com/microsoft-365/admin/get-help-with-domains/information-for-dns-records).
+
+### Paso 2 — Preparar caso simulado (Simulación)
+
+- **Ruta:** Explorador / simulador local → Página del demo → Diagrama MX/SPF → Caso ficticio.
+- **En pantalla:** Muestra la tabla ficticia de registros, incluyendo SPF v=spf1 -all. No añadas registros al proveedor DNS ni a un dominio real.
+- **Evidencia:** Caso de fallo preparado solo en la explicación.
+- [Documentación oficial: Registros DNS](https://learn.microsoft.com/microsoft-365/admin/get-help-with-domains/information-for-dns-records).
+
+### Paso 3 — Detectar SPF restrictivo (Simulación)
+
+- **Ruta:** Explorador / simulador local → Página del demo → Caso ficticio → TXT SPF.
+- **En pantalla:** Localiza el único registro TXT SPF ficticio y explica qué emisores autoriza. No cambies la zona real.
+- **Evidencia:** Ningún emisor autorizado por el ejemplo.
+- [Documentación oficial: Registros DNS](https://learn.microsoft.com/microsoft-365/admin/get-help-with-domains/information-for-dns-records).
+
+### Paso 4 — Evaluar política (Simulación)
+
+- **Ruta:** Explorador / simulador local → Página del demo → Política esperada → Comparar.
+- **En pantalla:** Compara el TXT ficticio con la política esperada para Microsoft 365; el script automatiza la evaluación.
+- **Evidencia:** Resultado no conforme en el caso inicial.
+- [Documentación oficial: Registros DNS](https://learn.microsoft.com/microsoft-365/admin/get-help-with-domains/information-for-dns-records).
+
+### Paso 5 — Remediar en el modelo (Simulación)
+
+- **Ruta:** Explorador / simulador local → Página del demo → SPF propuesto → Comparar antes/después.
+- **En pantalla:** Presenta la cadena de ejemplo del script como alternativa del modelo. No la publiques en DNS: producción necesita inventario de remitentes y validación.
+- **Evidencia:** La simulación cambia a conforme; DNS real intacto.
+- [Documentación oficial: Registros DNS](https://learn.microsoft.com/microsoft-365/admin/get-help-with-domains/information-for-dns-records).
+
+### Paso 6 — Repetir sin cambios DNS (Simulación)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Configuración → Dominios → Registros DNS.
+- **En pantalla:** Reabre la lista real únicamente para lectura y vuelve al caso ficticio inicial para repetir la explicación.
+- **Evidencia:** Sin modificación de registros ni verificación forzada.
+- [Documentación oficial: Registros DNS](https://learn.microsoft.com/microsoft-365/admin/get-help-with-domains/information-for-dns-records).

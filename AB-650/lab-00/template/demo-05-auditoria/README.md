@@ -123,3 +123,50 @@ El portal permite examinar los mismos campos (fecha UTC, usuario, operación, se
 - [Search-UnifiedAuditLog](https://learn.microsoft.com/powershell/module/exchange/search-unifiedauditlog)
 - [Actividades de auditoría](https://learn.microsoft.com/en-us/purview/audit-log-activities)
 - [Microsoft Graph: cargar un archivo](https://learn.microsoft.com/en-us/graph/api/driveitem-put-content)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Acceder a los portales (Parcial)
+
+- **Ruta:** [Microsoft Purview](https://purview.microsoft.com/) → Microsoft Purview → Soluciones → Auditoría.
+- **En pantalla:** Inicia sesión con la identidad autorizada para la auditoría. El inventario de módulos y las conexiones PowerShell no tienen equivalente visual.
+- **Evidencia:** Solución Audit accesible; identidad correcta.
+- [Documentación oficial: Habilitar auditoría](https://learn.microsoft.com/en-us/purview/audit-log-enable-disable).
+
+### Paso 2 — Inspeccionar auditoría (Lectura)
+
+- **Ruta:** [Microsoft Purview](https://purview.microsoft.com/) → Soluciones → Audit.
+- **En pantalla:** Busca el aviso de inicio de registro de actividad. Si aparece, la auditoría está pendiente de habilitación. Si no aparece, contrasta con la consulta PowerShell del paso.
+- **Evidencia:** Estado observable; ausencia de aviso no sustituye la verificación del cmdlet.
+- [Documentación oficial: Habilitar auditoría](https://learn.microsoft.com/en-us/purview/audit-log-enable-disable).
+
+### Paso 3 — Habilitar auditoría (Acción alternativa)
+
+- **Ruta:** [Microsoft Purview](https://purview.microsoft.com/) → Soluciones → Audit → Start recording user and admin activity.
+- **En pantalla:** Solo si está desactivada y el instructor autoriza, selecciona el aviso para comenzar a registrar actividad. No desactives auditoría para repetir.
+- **Evidencia:** Aviso desaparece tras propagación; los eventos pueden tardar horas.
+- [Documentación oficial: Habilitar auditoría](https://learn.microsoft.com/en-us/purview/audit-log-enable-disable).
+
+### Paso 4 — Generar actividad (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Sitio raíz → Documentos → A365Lab/documents/finance → Cargar archivos.
+- **En pantalla:** En un editor crea un TXT ficticio único AB650-Audit-...txt y cárgalo sin sobrescribir; apunta nombre, usuario y hora UTC.
+- **Evidencia:** Archivo visible en la biblioteca; aún no demuestra ingesta de auditoría.
+- [Documentación oficial: Buscar en auditoría](https://learn.microsoft.com/en-us/purview/audit-search).
+
+### Paso 5 — Buscar evento de carga (Lectura)
+
+- **Ruta:** [Microsoft Purview](https://purview.microsoft.com/) → Soluciones → Audit → Search / Buscar.
+- **En pantalla:** Define rango UTC, actividad de carga de archivo (FileUploaded) y usuario/ruta según filtros disponibles. Inicia la búsqueda y espera su finalización.
+- **Evidencia:** Resultado con fecha, usuario, sitio y nombre del TXT, o estado pendiente.
+- [Documentación oficial: Buscar en auditoría](https://learn.microsoft.com/en-us/purview/audit-search).
+
+### Paso 6 — Revisar evidencia (Lectura)
+
+- **Ruta:** [Microsoft Purview](https://purview.microsoft.com/) → Audit → Búsquedas → Resultado → Detalles.
+- **En pantalla:** Abre la búsqueda completada, revisa el registro y filtra por el nombre único. Si no existe todavía, amplía el intervalo y espera la ingesta.
+- **Evidencia:** Evento FileUploaded correlacionado; no compartir datos reales.
+- [Documentación oficial: Buscar en auditoría](https://learn.microsoft.com/en-us/purview/audit-search).

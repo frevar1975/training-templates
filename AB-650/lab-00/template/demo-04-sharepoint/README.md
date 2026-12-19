@@ -78,3 +78,50 @@ La retirada de un permiso directo no prueba ausencia completa de acceso por grup
 - [Permisos de un archivo](https://learn.microsoft.com/graph/api/driveitem-list-permissions)
 - [Recurso permission](https://learn.microsoft.com/graph/api/resources/permission)
 - [Rol de administrador de SharePoint](https://learn.microsoft.com/sharepoint/sharepoint-admin-role)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Ubicar sitio y archivo (Parcial)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Microsoft 365 admin center → Centros de administración → SharePoint → Sitio raíz → Documentos.
+- **En pantalla:** Identifica la biblioteca predeterminada y confirma la cuenta ficticia lectora. En Explorador ubica el DOCX autorizado del curso; la variable de ruta no existe en el portal.
+- **Evidencia:** Identidad y fuente de contenido identificadas.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 2 — Preparar carpetas y documento (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Sitio raíz → Documentos → Nuevo → Carpeta → Cargar → Archivos.
+- **En pantalla:** Crea si faltan A365Lab, documents y finance en ese orden. Carga el Contoso_Finance_Policy.docx autorizado en finance solo si no existe; crea el TXT ficticio separado AB650-Permisos-Demo.txt según el ejercicio.
+- **Evidencia:** Documento original preservado; archivo de prueba independiente.
+- [Documentación oficial: Uso compartido de archivos](https://support.microsoft.com/en-gb/sharepoint/sharepoint-sharing-and-permissions/share-sharepoint-files-or-folders).
+
+### Paso 3 — Conceder lectura de prueba (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Documentos → A365Lab/documents/finance → AB650-Permisos-Demo.txt → Administrar acceso.
+- **En pantalla:** Comparte solo el TXT con la cuenta interna de prueba mediante Personas específicas y permiso de lectura; comprueba que no haya permisos previos. Guarda evidencia de lo concedido.
+- **Evidencia:** Acceso de lectura identificable; no se comparte el DOCX.
+- [Documentación oficial: Uso compartido de archivos](https://support.microsoft.com/en-gb/sharepoint/sharepoint-sharing-and-permissions/share-sharepoint-files-or-folders).
+
+### Paso 4 — Detectar permiso (Lectura)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → AB650-Permisos-Demo.txt → Administrar acceso → Personas / Vínculos.
+- **En pantalla:** Comprueba acceso del lector y distingue acceso directo, vínculos y permisos heredados. No cambies otros accesos.
+- **Evidencia:** Permiso de prueba observable; puede no representarse como el mismo ID de Graph.
+- [Documentación oficial: Uso compartido de archivos](https://support.microsoft.com/en-gb/sharepoint/sharepoint-sharing-and-permissions/share-sharepoint-files-or-folders).
+
+### Paso 5 — Retirar acceso de prueba (Acción alternativa)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → AB650-Permisos-Demo.txt → Administrar acceso → Acceso de prueba.
+- **En pantalla:** Quita exclusivamente el acceso directo o vínculo específico concedido en la ruta visual; si hay otro acceso efectivo, investígalo. No uses Detener uso compartido de todo el archivo.
+- **Evidencia:** Se retira el permiso seleccionado y se conservan los demás.
+- [Documentación oficial: Uso compartido de archivos](https://support.microsoft.com/en-gb/sharepoint/sharepoint-sharing-and-permissions/share-sharepoint-files-or-folders).
+
+### Paso 6 — Verificar conservación (Parcial)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Documentos → finance → Administrar acceso.
+- **En pantalla:** Revisa el TXT y el DOCX. Si quieres repetir, conserva evidencia anterior. Para IDs, archivo de estado y verificación exacta de Graph, usa la ruta PowerShell completa.
+- **Evidencia:** Original y demás accesos intactos; solo se revoca el permiso de prueba.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).

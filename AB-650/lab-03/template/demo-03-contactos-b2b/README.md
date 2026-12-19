@@ -66,3 +66,36 @@ Contacto verificado. La invitación al dominio ficticio devolvió 403; no se con
 - [Contactos de correo — Exchange Online](https://learn.microsoft.com/exchange/recipients-in-exchange-online/manage-mail-contacts)
 - [Invitaciones — Microsoft Graph](https://learn.microsoft.com/graph/api/invitation-post)
 - [Configuración de colaboración externa](https://learn.microsoft.com/entra/external-id/external-collaboration-settings-configure)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Crear contacto (Acción alternativa)
+
+- **Ruta:** [Exchange admin center](https://admin.exchange.microsoft.com/) → Recipients → Contacts → Add a mail contact.
+- **En pantalla:** Crea AB650 Woodgrove - AP Desk, alias ab650-l3-apdesk y dirección ficticia exacta del script; reutiliza solo si coincide. No envíes correo fuera del laboratorio.
+- **Evidencia:** Tipo MailContact y dirección externa visible.
+- [Documentación oficial: Contactos de correo](https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/manage-mail-contacts).
+
+### Paso 2 — Invitar B2B (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Nuevo usuario → Invitar usuario externo.
+- **En pantalla:** Usa únicamente una dirección externa controlada y autorizada para la práctica, o detente antes de enviar si solo vas a mostrar campos. La dirección ficticia del script no representa un destinatario real. No cambies defensas si aparece 403.
+- **Evidencia:** Solicitud pendiente/denegada según política; no afirmar aceptación.
+- [Documentación oficial: Invitación B2B](https://learn.microsoft.com/en-us/azure/active-directory/active-directory-create-users-external).
+
+### Paso 3 — Consultar política B2B (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → External Identities → External collaboration settings.
+- **En pantalla:** Revisa quién puede invitar y restricciones de colaboración. Contrasta Cross-tenant access settings si corresponde, sin modificar políticas.
+- **Evidencia:** Política visible; un allow general no prueba que la invitación se permita.
+- [Documentación oficial: Configuración de colaboración externa](https://learn.microsoft.com/en-us/azure/active-directory/external-identities/external-collaboration-settings-configure).
+
+### Paso 4 — Inventariar invitados (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Todos los usuarios → Filtro User type = Guest.
+- **En pantalla:** Consulta lista y estado de invitación cuando esté disponible; abre una cuenta autorizada para comprobar propiedades.
+- **Evidencia:** Invitados visibles; agrupación y conteo exactos requieren el script.
+- [Documentación oficial: Invitación B2B](https://learn.microsoft.com/en-us/azure/active-directory/active-directory-create-users-external).

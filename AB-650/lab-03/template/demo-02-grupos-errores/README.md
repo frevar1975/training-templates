@@ -67,3 +67,43 @@ Probados el grupo y sus membresías, un lote con error y éxito, la eliminación
 
 - [Crear grupo — Microsoft Graph](https://learn.microsoft.com/graph/api/group-post-groups)
 - [Eliminar usuario — Microsoft Graph](https://learn.microsoft.com/graph/api/user-delete)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Crear grupo (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Grupos → Todos los grupos → Nuevo grupo.
+- **En pantalla:** Selecciona Seguridad, membresía asignada, nombre AB650-L3-Regional-Operations-New-Hires y descripción del script; reutiliza si coincide. No habilites asignación a roles.
+- **Evidencia:** Grupo de seguridad único, no habilitado para correo.
+- [Documentación oficial: Administrar grupos](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-groups).
+
+### Paso 2 — Agregar miembros (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Grupos → AB650-L3-Regional-Operations-New-Hires → Miembros → Agregar miembros.
+- **En pantalla:** Selecciona solo las cinco cuentas del CSV de Lab 3. Evita coincidencias por nombre sin verificar UPN.
+- **Evidencia:** Cinco integrantes previstos.
+- [Documentación oficial: Administrar grupos](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-groups).
+
+### Paso 3 — Comprobar membresía (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Grupos → Grupo de prueba → Miembros.
+- **En pantalla:** Revisa lista y número de miembros, abre cada cuenta si es necesario para verificar Object ID. No modificar otros grupos.
+- **Evidencia:** Los cinco UPN de práctica pertenecen al grupo.
+- [Documentación oficial: Administrar grupos](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-groups).
+
+### Paso 4 — Demostrar UPN duplicado (Parcial)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Usuarios → Nuevo usuario → Crear usuario.
+- **En pantalla:** La UI permite intentar validar el UPN de Priya ya existente; no lo modifiques. Detente ante el rechazo. El ensayo de lote con una fila fallida y otra creada de forma independiente, junto con su registro local, requiere el script.
+- **Evidencia:** Conflicto identificado; no afirmar equivalencia completa con la API.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).
+
+### Paso 5 — Limpiar usuario temporal (Parcial)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Usuarios → Todos los usuarios → Usuario temporal identificado.
+- **En pantalla:** Consulta el JSON local del ciclo para confirmar ID exacto y departamento AB650 Lab 3 Negative Test; si usaste PowerShell, sigue su limpieza. Si hiciste un ensayo visual autorizado, elimina solo ese objeto temporal tras confirmar su ID. Nunca borres las cinco cuentas originales.
+- **Evidencia:** Objeto temporal retirado; los cinco usuarios originales conservados.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).

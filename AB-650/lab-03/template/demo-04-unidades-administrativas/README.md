@@ -83,3 +83,57 @@ La unidad, los cuatro miembros, la asignación limitada, el reset exitoso de Dan
 - [Crear asignación de rol](https://learn.microsoft.com/graph/api/rbacapplication-post-roleassignments)
 - [Agregar miembros](https://learn.microsoft.com/graph/api/administrativeunit-post-members)
 - [Actualizar usuario](https://learn.microsoft.com/graph/api/user-update)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Inspeccionar identidades (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Allan, Dana y Sam → Roles asignados.
+- **En pantalla:** Comprueba estado, licencias y roles; abre Unidades administrativas para ver alcance actual. La lectura de roles transitivos completa requiere Graph.
+- **Evidencia:** Identidades y conflictos de roles identificados.
+- [Documentación oficial: Unidades administrativas](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-manage).
+
+### Paso 2 — Crear unidad y miembros (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Roles y administradores → Unidades administrativas → Agregar → AB650-L3-Regional-Operations → Usuarios.
+- **En pantalla:** Crea solo si falta, con la descripción AB650 Lab 3 - Delegacion Helpdesk reproducible. Agrega Priya, Jamie, Alex y Dana. Excluye Sam y verifica que no haya otros miembros antes de delegar.
+- **Evidencia:** Dana dentro, Sam fuera; no incluir cuentas administrativas ajenas.
+- [Documentación oficial: Miembros de unidades administrativas](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-members-add).
+
+### Paso 3 — Delegar Helpdesk (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Unidades administrativas → AB650-L3-Regional-Operations → Roles y administradores → Helpdesk Administrator → Agregar asignaciones.
+- **En pantalla:** Selecciona Allan (alias configurado) solo para el alcance de esa unidad. No concedas el rol globalmente.
+- **Evidencia:** Asignación Helpdesk con ámbito específico.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).
+
+### Paso 4 — Habilitar cuentas de prueba (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Usuarios → Dana y Sam → Propiedades → Administrar estado.
+- **En pantalla:** Habilita temporalmente solo las dos cuentas de prueba, sin licencias ni roles. Verifica sus estados y pertenencias.
+- **Evidencia:** Ambas activas; alcance distinto.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).
+
+### Paso 5 — Probar alcance delegado (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Sesión InPrivate como Allan → Usuarios → Dana → Restablecer contraseña; Sam → Restablecer contraseña.
+- **En pantalla:** Como Allan, prueba reset de Dana y Sam exclusivamente con las cuentas del escenario. Confirma éxito dentro de la unidad y denegación fuera. No muestres contraseñas temporales en capturas.
+- **Evidencia:** Dana: éxito; Sam: no autorizado, si la configuración coincide.
+- [Documentación oficial: Restablecer contraseña](https://learn.microsoft.com/en-us/entra/fundamentals/users-reset-password-azure-portal).
+
+### Paso 6 — Verificar alcance (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Administrador → Unidades administrativas → Usuarios y Roles y administradores.
+- **En pantalla:** Comprueba que Dana sigue dentro, Sam fuera y que el rol pertenece a Allan dentro de la unidad. Consulta estados de usuarios.
+- **Evidencia:** Rol, pertenencias y estados consistentes.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).
+
+### Paso 7 — Reiniciar delegación (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Unidades administrativas → Helpdesk Administrator → Quitar asignación de Allan; Usuarios → Dana y Sam → Bloquear inicio.
+- **En pantalla:** Retira solo la asignación creada por el ejercicio y deshabilita ambas cuentas de prueba restaurando la línea base; conserva unidad y miembros.
+- **Evidencia:** Rol temporal ausente y Dana/Sam bloqueados.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).

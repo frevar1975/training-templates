@@ -102,3 +102,57 @@ Los dos primeros controles se practicaron manualmente; el script reúne los paso
 - [Lab 1 oficial de AB-650](https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/01-operate-microsoft-365-tenant.html)
 
 **Adaptación docente:** se inspecciona la interfaz real y se ejecuta una simulación local de planificación y aceptación; no se configura facturación ni se realizan copias o restauraciones mediante Microsoft 365 Backup.
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Inspeccionar Backup (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Configuración → Microsoft 365 Backup → Setup / configuración.
+- **En pantalla:** Revisa si está habilitado, qué servicios cubre y estado de las políticas. No actives ni crees políticas de pago.
+- **Evidencia:** Estado de Backup y requisitos visibles.
+- [Documentación oficial: Configuración de Backup](https://learn.microsoft.com/en-us/microsoft-365/syntex/backup/backup-setup).
+
+### Paso 2 — Identificar facturación (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Pay-as-you-go → Políticas de facturación.
+- **En pantalla:** Revisa la relación entre Backup y política de facturación; en tenants existentes puede aparecer en Configuración inicial > Pay-as-you-go. Detente antes de conectar facturación.
+- **Evidencia:** Identificación de requisito comercial, sin contratar.
+- [Documentación oficial: Facturación Pay-as-you-go](https://learn.microsoft.com/en-us/microsoft-365/commerce/pay-as-you-go-setup-billing-node).
+
+### Paso 3 — Crear copia local gráfica (Simulación)
+
+- **Ruta:** Explorador / simulador local → Explorador → Carpeta temporal exclusiva → Produccion y Backup.
+- **En pantalla:** En una carpeta de prueba crea ambas subcarpetas y los dos TXT ficticios con los valores del paso; copia los archivos de Produccion a Backup.
+- **Evidencia:** Dos copias iniciales iguales; no es Microsoft 365 Backup.
+- [Documentación oficial: Configuración de Backup](https://learn.microsoft.com/en-us/microsoft-365/syntex/backup/backup-setup).
+
+### Paso 4 — Simular incidente local (Simulación)
+
+- **Ruta:** Explorador / simulador local → Explorador → Produccion → Finanzas.txt e Inventario.txt.
+- **En pantalla:** Edita solamente las copias de Produccion según los valores del script; no edites Backup. Usa Bloc de notas.
+- **Evidencia:** Archivo financiero sobrescrito, inventario actualizado.
+- [Documentación oficial: Configuración de Backup](https://learn.microsoft.com/en-us/microsoft-365/syntex/backup/backup-setup).
+
+### Paso 5 — Restaurar selectivamente (Simulación)
+
+- **Ruta:** Explorador / simulador local → Explorador → Backup → Finanzas.txt → Copiar a Produccion.
+- **En pantalla:** Reemplaza únicamente Finanzas.txt dentro de la simulación dedicada; conserva el Inventario.txt actualizado.
+- **Evidencia:** Documento financiero restaurado; inventario sin cambios.
+- [Documentación oficial: Configuración de Backup](https://learn.microsoft.com/en-us/microsoft-365/syntex/backup/backup-setup).
+
+### Paso 6 — Validar contenido (Parcial)
+
+- **Ruta:** Explorador / simulador local → Explorador → Produccion y Backup → Abrir archivos.
+- **En pantalla:** Compara el texto y propiedades de los documentos simulados; para verificar SHA-256 exacto usa Get-FileHash.
+- **Evidencia:** Valores esperados conservados; comparación visual no certifica hash.
+- [Documentación oficial: Configuración de Backup](https://learn.microsoft.com/en-us/microsoft-365/syntex/backup/backup-setup).
+
+### Paso 7 — Repetir simulación (Simulación)
+
+- **Ruta:** Explorador / simulador local → Explorador → Nueva carpeta temporal → Nuevo ejercicio.
+- **En pantalla:** Crea un directorio independiente para repetir el ejercicio en otra clase; nunca restaures archivos reales. Script automatiza el ciclo y la validación.
+- **Evidencia:** Repetición segura y sin habilitar servicio de pago.
+- [Documentación oficial: Configuración de Backup](https://learn.microsoft.com/en-us/microsoft-365/syntex/backup/backup-setup).

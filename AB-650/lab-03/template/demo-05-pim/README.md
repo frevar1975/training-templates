@@ -151,3 +151,113 @@ En el recorrido manual real se comprobó: elegibilidad, MFA bloqueado y después
 - [Tutorial PowerShell PIM](https://learn.microsoft.com/powershell/microsoftgraph/tutorial-pim)
 - [Revocar sesiones](https://learn.microsoft.com/graph/api/user-revokesigninsessions)
 - [Permisos Microsoft Graph](https://learn.microsoft.com/graph/permissions-reference)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Inspección inicial (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → ID Governance → Privileged Identity Management → Microsoft Entra roles → Roles → Message Center Reader.
+- **En pantalla:** Como administrador, revisa asignaciones activas/elegibles, solicitudes y configuración. Comprueba P2, identidades y ausencia de terceros; si hay asignaciones ajenas, detén el demo.
+- **Evidencia:** Rol dedicado al ensayo sin conflictos; estado original documentado.
+- [Documentación oficial: Configuración de roles PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings).
+
+### Paso 2 — Registrar respaldo (Parcial)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → PIM → Microsoft Entra roles → Settings → Message Center Reader.
+- **En pantalla:** Abre la configuración y documenta duración, requisitos, aprobadores y demás reglas antes de modificar. No existe exportación gráfica equivalente al JSON de recuperación; ejecuta Prepare -Apply en la ruta PowerShell y conserva respaldo.
+- **Evidencia:** Reglas originales documentadas; respaldo estructurado solo con script.
+- [Documentación oficial: Configuración de roles PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings).
+
+### Paso 3 — Configurar activación (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → PIM → Microsoft Entra roles → Settings → Message Center Reader → Edit.
+- **En pantalla:** En Activation configura máximo 4 h, MFA, justificación y aprobación, con Lynne y Patti como aprobadoras; no modifiques otras reglas. Revisa/actualiza. Solo en entorno aislado sin terceros.
+- **Evidencia:** Duración 4 h, MFA, justificación y aprobación configuradas.
+- [Documentación oficial: Configuración de roles PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings).
+
+### Paso 4 — Crear elegibilidad (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → PIM → Microsoft Entra roles → Roles → Message Center Reader → Add assignments.
+- **En pantalla:** Selecciona Joni, ámbito del directorio y tipo Eligible; define fin en 24 horas según escenario y justificación. No crees asignación Active permanente.
+- **Evidencia:** Joni aparece en Eligible assignments, sin activación.
+- [Documentación oficial: Asignaciones PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user).
+
+### Paso 5 — Comprobar autenticación fuerte (Lectura)
+
+- **Ruta:** [Información de seguridad (solicitante)](https://mysignins.microsoft.com/security-info) → Mi cuenta → Información de seguridad → Métodos de autenticación.
+- **En pantalla:** Como Joni consulta Authenticator y registra personalmente un método si falta. No muestres QR/códigos; el registro no prueba MFA satisfecho. Administrador puede revisar reporte en Entra > Authentication methods.
+- **Evidencia:** Método registrado; satisfacción de MFA se verifica al activar.
+- [Documentación oficial: Activar y desactivar PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-activate-role).
+
+### Paso 6 — Solicitar activación (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Sesión Joni → ID Governance → PIM → My roles → Eligible assignments → Activate.
+- **En pantalla:** Activa Message Center Reader durante 4 h con justificación del escenario; completa MFA y envía. No repitas si hay solicitud pendiente.
+- **Evidencia:** My requests muestra pendiente de aprobación o estado de solicitud.
+- [Documentación oficial: Activar y desactivar PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-activate-role).
+
+### Paso 7 — Remediar MFA si es necesario (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Administrador → Entra ID → Conditional Access → Policies → Nueva política dedicada.
+- **En pantalla:** Solo si falla MfaRule y el escenario lo autoriza, crea AB650-L3-PIM-MFA-<alias del solicitante> en report-only, usuario Joni exclusivamente, todos los recursos, control Require MFA. Revisa alcance, Seguridad predeterminada y respaldo antes de habilitar; nunca deshabilites protecciones globales. Para automatizar restauración, sigue la ruta de script.
+- **Evidencia:** Política dedicada y alcance verificado; Joni vuelve a autenticarse con MFA.
+- [Documentación oficial: Conditional Access y MFA](https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-admin-mfa).
+
+### Paso 8 — Aprobar solicitud (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Sesión Lynne → ID Governance → PIM → Approve requests → Solicitud de Joni.
+- **En pantalla:** Confirma solicitante, rol y tiempo, selecciona Approve y consigna justificación. No uses Joni ni el administrador como aprobador sustituto.
+- **Evidencia:** Solicitud aprobada por Lynne; verificar instancia activa aparte.
+- [Documentación oficial: Aprobar solicitudes PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-approval-workflow).
+
+### Paso 9 — Verificar privilegio activo (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Administrador → PIM → Microsoft Entra roles → Assignments → Active assignments.
+- **En pantalla:** Busca Joni → Message Center Reader; constata Activated y fecha/hora de expiración aproximada 4 h. Corrobora con Eligible assignments.
+- **Evidencia:** Active=1, Eligible=1 tras propagación.
+- [Documentación oficial: Asignaciones PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user).
+
+### Paso 10 — Desactivar privilegio (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Sesión Joni → PIM → My roles → Active assignments → Deactivate.
+- **En pantalla:** Tras el mínimo de tiempo indicado en el demo, desactiva la asignación temporal. No elimines la elegibilidad todavía.
+- **Evidencia:** Privilegio activo retirado; elegibilidad permanece.
+- [Documentación oficial: Activar y desactivar PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-activate-role).
+
+### Paso 11 — Comprobar desactivación (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Administrador → PIM → Assignments → Active y Eligible.
+- **En pantalla:** Confirma que Joni no aparece como Active pero todavía aparece como Eligible; espera propagación.
+- **Evidencia:** Active=0, Eligible=1.
+- [Documentación oficial: Asignaciones PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user).
+
+### Paso 12 — Retirar elegibilidad (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Administrador → PIM → Microsoft Entra roles → Assignments → Eligible assignments → Remove.
+- **En pantalla:** Selecciona solo la elegibilidad de Joni en Message Center Reader creada en este ciclo y retírala. No elimines otras asignaciones.
+- **Evidencia:** Elegibilidad de prueba retirada.
+- [Documentación oficial: Asignaciones PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user).
+
+### Paso 13 — Verificar limpieza de roles (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → PIM → Assignments → Active assignments y Eligible assignments.
+- **En pantalla:** Confirma filtros de rol y Joni, revisa solicitudes pendientes. No restaures configuración global si hay terceros o cambios concurrentes.
+- **Evidencia:** Active=0, Eligible=0, sin pendientes de prueba.
+- [Documentación oficial: Asignaciones PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user).
+
+### Paso 14 — Revisar restauración (Parcial)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → PIM → Settings → Message Center Reader; Conditional Access → Policies.
+- **En pantalla:** Contrasta la configuración actual con el respaldo original y revisa la CA temporal exacta. El portal no valida automáticamente IDs del archivo de estado ni concurrencia; usa Restore sin Apply si seguiste PowerShell.
+- **Evidencia:** Reglas y política temporal identificadas antes de cambiar.
+- [Documentación oficial: Configuración de roles PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings).
+
+### Paso 15 — Restaurar reglas y CA (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → PIM → Settings → Message Center Reader → Edit; Conditional Access → Política MFA temporal del solicitante.
+- **En pantalla:** Restablece únicamente los valores originales registrados, retira exclusivamente la CA creada para este ciclo tras verificar ID y alcance. Si usaste el script, usa Restore -Apply para mantener estado coherente. Revisa consentimiento y método MFA aparte, sin retirar permisos preexistentes.
+- **Evidencia:** Configuración vuelve a la línea base y CA temporal se retira; verificar lectura final.
+- [Documentación oficial: Configuración de roles PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings).

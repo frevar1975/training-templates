@@ -97,3 +97,36 @@ RAC (Restricted Access Control) limita acceso por pertenencia de grupo además d
 - [Restricted Access Control](https://learn.microsoft.com/sharepoint/restricted-access-control)
 - [Restricted SharePoint Search](https://learn.microsoft.com/sharepoint/restricted-sharepoint-search)
 - [Lab 2: Enable collaboration and govern its content](https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/02-enable-collaboration-govern-content.html)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Consultar RCD (Lectura)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → Active sites → AB650-Finance-Review → Settings → Restrict content from Microsoft Copilot.
+- **En pantalla:** Observa el estado sin cambiarlo. Consulta también permisos del sitio y grupos Finance/Internal desde permisos avanzados. Si el ajuste no aparece verifica requisitos/licencia; no habilites pruebas.
+- **Evidencia:** Estado visual del control (si disponible) y permisos; no acredita licencia.
+- [Documentación oficial: Restricted Content Discovery](https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery).
+
+### Paso 2 — Revisar suscripciones (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias / Sus productos.
+- **En pantalla:** Busca Microsoft 365 Copilot y confirma requisitos de SharePoint Advanced Management con el instructor. El listado de SKU no certifica por sí solo el entitlement.
+- **Evidencia:** Inventario de licencias y decisión de usar solo simulación si falta habilitación.
+- [Documentación oficial: Restricted Content Discovery](https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery).
+
+### Paso 3 — Comparar acceso directo (Lectura)
+
+- **Ruta:** [SharePoint (desde Microsoft 365)](https://admin.cloud.microsoft/) → AB650-Finance-Review → Permisos del sitio → Check Permissions → Documento.
+- **En pantalla:** Valida Diego/Patti y su acceso por los grupos de la demo 02.4. No alternes RCD en este tenant: compara escenarios con el simulador.
+- **Evidencia:** Acceso directo y descubrimiento son controles distintos.
+- [Documentación oficial: Permisos de sitio](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions).
+
+### Paso 4 — Comparar controles (Simulación)
+
+- **Ruta:** Explorador / simulador local → Página del demo → Simulador → Seleccionar usuario, Read y RCD.
+- **En pantalla:** Cambia los controles en la simulación, incluida una copia hipotética en otro sitio. Explica cuándo corresponde RCD frente a RAC. No ejecutar Set-SPOSite de referencia.
+- **Evidencia:** Predicción didáctica, sin cambio real ni consulta funcional a Copilot.
+- [Documentación oficial: Restricted Content Discovery](https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery).

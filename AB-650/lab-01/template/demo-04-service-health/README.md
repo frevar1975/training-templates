@@ -118,3 +118,57 @@ Adaptación del Lab 1 para enseñar diagnóstico de Microsoft 365. No se automat
 - [Evaluar conectividad de Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/enterprise/assessing-network-connectivity)
 - [Microsoft 365 URLs e intervalos de IP](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges)
 - [Instalación de Graph PowerShell](https://learn.microsoft.com/powershell/microsoftgraph/installation)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Preparar administrador (Parcial)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Microsoft 365 admin center → Cuenta activa → Estado.
+- **En pantalla:** Abre el centro con una identidad con derecho a leer Service Health. Para comprobar módulos y permisos Graph utiliza el comando original.
+- **Evidencia:** Acceso a Health confirmado, sin modificaciones.
+- [Documentación oficial: Estado de servicio](https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health).
+
+### Paso 2 — Ver salud (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Estado / Health → Service health → Todos los servicios.
+- **En pantalla:** Observa estados operativos, degradados e interrupciones. No infieras impacto local a partir de una sola etiqueta.
+- **Evidencia:** Estado de servicios del tenant en ese momento.
+- [Documentación oficial: Estado de servicio](https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health).
+
+### Paso 3 — Investigar incidencias (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Estado / Health → Service health → Problemas activos.
+- **En pantalla:** Abre un advisory o incidente de interés; revisa servicio, impacto, estado y actualizaciones sin revelar datos del tenant.
+- **Evidencia:** Incidencia correlacionable con el síntoma.
+- [Documentación oficial: Estado de servicio](https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health).
+
+### Paso 4 — Comprobar conectividad (Parcial)
+
+- **Ruta:** [Microsoft 365 Network Connectivity](https://connectivity.m365.cloud.microsoft/) → Network connectivity test → Ejecutar prueba → Resultados.
+- **En pantalla:** Prueba desde la máquina del alumno; la herramienta incluye señales de conectividad/calidad, pero no reproduce exactamente los cuatro Test-NetConnection TCP:443.
+- **Evidencia:** Evidencia complementaria de red; TCP exacto requiere PowerShell.
+- [Documentación oficial: Prueba de conectividad](https://learn.microsoft.com/en-us/microsoft-365/networking/office-365-network-mac-perf-onboarding-tool).
+
+### Paso 5 — Mostrar calidad (Lectura)
+
+- **Ruta:** [Microsoft 365 Network Connectivity](https://connectivity.m365.cloud.microsoft/) → Network connectivity test → Run test → Network assessment / mapa.
+- **En pantalla:** Ejecuta la prueba y revisa calificación, ubicación aproximada, rutas de red e insights que estén disponibles.
+- **Evidencia:** Captura de evaluación de red sin datos personales.
+- [Documentación oficial: Prueba de conectividad](https://learn.microsoft.com/en-us/microsoft-365/networking/office-365-network-mac-perf-onboarding-tool).
+
+### Paso 6 — Correlacionar escenarios (Simulación)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Service health → Estado del servicio → Connectivity.
+- **En pantalla:** Contrasta estado oficial y la prueba de red con la matriz ficticia de cuatro casos del demo. No existe una pantalla que emita esas mismas conclusiones automáticamente.
+- **Evidencia:** Decisión razonada; no atribuir causalidad solo a TCP.
+- [Documentación oficial: Estado de servicio](https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health).
+
+### Paso 7 — Validar la decisión (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Health → Service health → Incidencia seleccionada.
+- **En pantalla:** Reconsulta el estado, compara con Connectivity y síntomas del usuario. Anota la causa aún no confirmada.
+- **Evidencia:** Hipótesis y siguiente paso justificadas.
+- [Documentación oficial: Estado de servicio](https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health).

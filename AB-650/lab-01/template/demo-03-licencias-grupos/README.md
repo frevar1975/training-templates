@@ -132,3 +132,64 @@ No se trata de licencias directas. El campo assignedByGroup permite comprobar el
 - [Lab 1 oficial de AB-650](https://microsoftlearning.github.io/AB-650T00_administer_microsoft_365_and_ai_services/Instructions/Labs/LP1/01-operate-microsoft-365-tenant.html)
 
 Adaptación del laboratorio oficial a un entorno de prueba E5 Developer; no se comprueban ni afirman entitlements de Copilot, Agent 365 o E7 inexistentes.
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Comprobar capacidad (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → E5.
+- **En pantalla:** Comprueba que haya capacidad para los dos usuarios de prueba y revisa asignaciones existentes. No retires puestos de terceros.
+- **Evidencia:** Capacidad y SKU confirmado antes de la prueba.
+- [Documentación oficial: Licencias de grupos](https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign).
+
+### Paso 2 — Preparar jerarquía (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Grupos → Todos los grupos.
+- **En pantalla:** Crea solo si faltan las dos cuentas ficticias bloqueadas y los grupos AB650-Lic-Demo-Parent y AB650-Lic-Demo-Child (seguridad, asignados). Parent contiene Direct y Child; Child contiene Nested. Usa exactamente los nombres y descripción del escenario.
+- **Evidencia:** Relación Parent → Direct + Child; Child → Nested.
+- [Documentación oficial: Administrar grupos](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-groups).
+
+### Paso 3 — Licenciar Parent (Acción alternativa)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Asignar licencias → AB650-Lic-Demo-Parent.
+- **En pantalla:** Selecciona solo Parent para asignar el SKU de práctica. Espera el procesamiento sin repetir la solicitud.
+- **Evidencia:** Grupo Parent licenciado, Direct recibe licencia tras propagación.
+- [Documentación oficial: Licencias de grupos](https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign).
+
+### Paso 4 — Comprobar anidación (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Producto → Grupos / Usuarios.
+- **En pantalla:** Inspecciona asignaciones y errores; Direct debe recibir E5 y Nested no. Revisa membresía en Entra sin cambiarla; espera si hay procesamiento.
+- **Evidencia:** Se demuestra que el grupo anidado no transmite licencia.
+- [Documentación oficial: Licencias de grupos](https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign).
+
+### Paso 5 — Licenciar Child (Acción alternativa)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Asignar licencias → AB650-Lic-Demo-Child.
+- **En pantalla:** Asigna E5 directamente a Child solo después de confirmar el diagnóstico y capacidad. No modifiques la estructura de grupos.
+- **Evidencia:** Child licenciado; Nested empieza a recibir la asignación.
+- [Documentación oficial: Licencias de grupos](https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign).
+
+### Paso 6 — Validar origen (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Producto E5 → Asignaciones y errores.
+- **En pantalla:** Revisa Direct/Nested y los grupos de origen respectivos; abre Usuarios activos > Licencias y aplicaciones si hace falta.
+- **Evidencia:** Ambos licenciados sin error; corroborar origen exacto con script si no se muestra.
+- [Documentación oficial: Licencias de grupos](https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign).
+
+### Paso 7 — Restablecer asignaciones (Acción alternativa)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Producto → Asignaciones de grupos.
+- **En pantalla:** Desasigna exclusivamente el SKU de los dos grupos de prueba. No elimines grupos, usuarios o licencias ajenas; espera propagación.
+- **Evidencia:** Las asignaciones de grupo de la demo se retiran.
+- [Documentación oficial: Licencias de grupos](https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign).
+
+### Paso 8 — Verificar reinicio (Lectura)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Producto → Grupos.
+- **En pantalla:** Actualiza y verifica que Parent/Child no tengan la asignación y que las dos cuentas no conserven E5 por otro origen.
+- **Evidencia:** Escenario limpio; si hay otras licencias no las retires automáticamente.
+- [Documentación oficial: Licencias de grupos](https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign).

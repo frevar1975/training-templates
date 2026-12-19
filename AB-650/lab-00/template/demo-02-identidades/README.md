@@ -66,3 +66,57 @@ Los comandos manuales constituyen la guía; el nuevo script parametrizado debe p
 - [Crear grupo](https://learn.microsoft.com/powershell/module/microsoft.graph.groups/new-mggroup)
 - [Asignar licencias](https://learn.microsoft.com/microsoft-365/admin/manage/assign-licenses-to-users)
 - [Agregar miembro](https://learn.microsoft.com/powershell/module/microsoft.graph.groups/new-mggroupmemberbyref)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Revisar manifiesto (Preparación local)
+
+- **Ruta:** Explorador / simulador local → Explorador de archivos → config.example.json → config.local.json.
+- **En pantalla:** Inspecciona la configuración del demo con un editor de texto; si ya existe config.local.json, consérvala. Los JSON locales no tienen equivalencia en el portal.
+- **Evidencia:** Alias, grupos, miembros, país y capacidad aprobados.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).
+
+### Paso 2 — Comprobar sesión (Parcial)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Información general → Cuenta activa.
+- **En pantalla:** Verifica el directorio y el administrador. Los módulos y permisos OAuth del cliente solo se revisan con PowerShell/Graph.
+- **Evidencia:** Tenant correcto; sin suponer que abrir el portal equivale a Connect-MgGraph.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).
+
+### Paso 3 — Inventariar identidades (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Todos los usuarios.
+- **En pantalla:** Busca cada alias del manifiesto; contrasta nombre, UPN, ubicación y estado. Ve a Grupos > Todos los grupos para los grupos previstos.
+- **Evidencia:** Lista de existentes, faltantes y coincidencias con otro alias.
+- [Documentación oficial: Administrar grupos](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-groups).
+
+### Paso 4 — Crear cuentas faltantes (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios → Nuevo usuario → Crear usuario.
+- **En pantalla:** Por cada UPN faltante autorizado, introduce el nombre y alias del manifiesto, estado y ubicación según el escenario. Usa una contraseña temporal segura y no la guardes en el repositorio.
+- **Evidencia:** Cuenta única y propiedades verificadas; sin roles añadidos.
+- [Documentación oficial: Crear y administrar usuarios](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users).
+
+### Paso 5 — Asignar licencias (Acción alternativa)
+
+- **Ruta:** [Microsoft 365 admin center](https://admin.cloud.microsoft/) → Facturación → Licencias → Producto E5 → Asignar licencias.
+- **En pantalla:** Verifica los puestos disponibles antes de seleccionar solo los usuarios indicados. Alternativamente usa Usuarios activos > Licencias y aplicaciones. No compres ni retires otras licencias para cubrir faltantes.
+- **Evidencia:** Asignación confirmada y capacidad restante; si es insuficiente, detenerse.
+- [Documentación oficial: Administración de licencias de usuarios](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users).
+
+### Paso 6 — Crear grupos (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Grupos → Todos los grupos → Nuevo grupo.
+- **En pantalla:** Selecciona Seguridad y membresía asignada, usa nombres y alias del manifiesto. No habilites asignación a roles ni crees duplicados.
+- **Evidencia:** Grupos ordinarios, sin correo ni membresía dinámica.
+- [Documentación oficial: Administrar grupos](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-groups).
+
+### Paso 7 — Agregar miembros (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Grupos → Grupo de prueba → Miembros → Agregar miembros.
+- **En pantalla:** Selecciona únicamente los UPN definidos en el manifiesto. Revisa miembros de cada grupo y usuarios desde el portal.
+- **Evidencia:** Membresías coinciden con el plan; no se agregan terceros.
+- [Documentación oficial: Administrar grupos](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-groups).

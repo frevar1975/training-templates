@@ -64,3 +64,50 @@ Los comandos manuales de esta metodología se pueden practicar en el portal; los
 - [Unidades administrativas](https://learn.microsoft.com/entra/identity/role-based-access-control/administrative-units)
 - [Mínimo privilegio](https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices)
 - [Eliminar asignación de rol](https://learn.microsoft.com/graph/api/unifiedroleassignment-delete)
+
+
+## Alternativa gráfica por paso
+
+Abre el portal indicado con la identidad de laboratorio correspondiente. Las rutas son guías de navegación, no capturas de un tenant; los nombres pueden cambiar según idioma, licenciamiento, roles y despliegue del servicio. **Para cada escritura usa una sola modalidad.** Si la ruta por script conserva IDs, marcas o respaldos, no intercales cambios de la ruta visual sin reconciliar el estado; completa la limpieza con el mismo flujo. “Parcial” y “Simulación” no reproducen todos los efectos del comando; se indican sus límites.
+
+### Paso 1 — Preparar identidad y ámbito (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Usuarios; Roles y administradores → Unidades administrativas.
+- **En pantalla:** Crea la identidad ficticia deshabilitada y una unidad vacía dedicada, si no existen; comprueba P1/P2 y registra los nombres exactos del paso.
+- **Evidencia:** Cuenta dedicada bloqueada y unidad de administración vacía.
+- [Documentación oficial: Unidades administrativas](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-manage).
+
+### Paso 2 — Asignar privilegio en el ámbito (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Entra ID → Roles y administradores → Unidades administrativas → Unidad de prueba → Roles y administradores.
+- **En pantalla:** Selecciona Helpdesk Administrator y agrega exclusivamente la identidad ficticia. No asignar en la página general de roles del tenant.
+- **Evidencia:** Rol presente solo en la unidad; cuenta sigue bloqueada.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).
+
+### Paso 3 — Detectar asignación (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Unidades administrativas → Unidad de prueba → Roles y administradores → Helpdesk Administrator.
+- **En pantalla:** Inspecciona la asignación y el usuario. Contrasta con Roles asignados de la identidad; no confundas alcance de unidad con directorio completo.
+- **Evidencia:** Se identifica la asignación directa exacta y su ámbito.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).
+
+### Paso 4 — Retirar asignación (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Unidades administrativas → Unidad de prueba → Roles y administradores → Helpdesk Administrator → Asignaciones.
+- **En pantalla:** Selecciona la asignación del usuario de prueba y usa Quitar. Confirma que la unidad exacta y el usuario coinciden; no toques roles ajenos.
+- **Evidencia:** Desaparece solo la asignación del escenario.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).
+
+### Paso 5 — Validar mínimo privilegio (Lectura)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Unidades administrativas → Unidad de prueba → Roles y administradores.
+- **En pantalla:** Actualiza y verifica el rol; vuelve a Usuarios y verifica la identidad bloqueada. La UI no sustituye una auditoría exhaustiva de roles transitivos.
+- **Evidencia:** Rol de prueba ausente; cuenta y unidad conservadas.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).
+
+### Paso 6 — Repetir ciclo (Acción alternativa)
+
+- **Ruta:** [Microsoft Entra admin center](https://entra.microsoft.com/) → Unidades administrativas → Unidad de prueba → Helpdesk Administrator.
+- **En pantalla:** Solo al comenzar otra clase y tras confirmar que el ámbito es el mismo, vuelve a agregar la asignación de prueba. No concedas roles globales.
+- **Evidencia:** Línea base reproducible sin recrear objetos.
+- [Documentación oficial: Asignaciones de roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal).
