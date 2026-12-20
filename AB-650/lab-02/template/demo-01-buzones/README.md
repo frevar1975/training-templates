@@ -46,6 +46,47 @@ El equipo ficticio Training Support recibe correo en un buzón común. Diego ope
 - Windows PowerShell 5.1, ExchangeOnlineManagement y PowerShellGet actualizados; Microsoft 365 admin center y Exchange admin center. En la ejecución manual se usaron ExchangeOnlineManagement 3.11.1, PowerShellGet 2.2.6 y PackageManagement 1.4.8.1.
 - Cuenta administrativa con privilegios necesarios de Exchange y gestión de usuarios cuando corresponda. No entregar acceso administrativo a alumnos sobre un tenant compartido.
 
+
+## Preparación de módulos y reparación opcional
+
+El paso 1 de la página es de solo lectura. Antes de copiar el paso 2, abre **desde la consola actual** `Start-Process powershell.exe -ArgumentList "-NoProfile"`, y ejecuta Paso 0 y paso 2 **en la nueva ventana**. Si el módulo ExchangeOnlineManagement está disponible, prueba primero la importación y conexión. No reinstales por rutina. Verifica `Get-ConnectionInformation` antes de continuar.
+
+**Caso observado:** PowerShellGet 2.2.5 con PackageManagement 1.0.0.1. PowerShell Gallery indica que 2.2.5 exige PackageManagement 1.4.4 o superior. El comando Install-Module puede existir pero no cargarse. Si la conexión funciona, no hagas una actualización durante la clase. Si falla por las dependencias, repara por separado.
+
+### Reparar solo si PowerShellGet no carga
+
+En otra ventana limpia, no en una sesión con módulos Graph, Teams o Exchange cargados. Confirma que exista la versión 1.0.0.1 incluida en Windows PowerShell; úsala únicamente para instalar la dependencia.
+
+```powershell
+Get-Module -ListAvailable -Name PowerShellGet,PackageManagement |
+    Select-Object Name,Version,Path
+Import-Module PackageManagement -RequiredVersion 1.0.0.1 -ErrorAction Stop
+Import-Module PowerShellGet -RequiredVersion 1.0.0.1 -ErrorAction Stop
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force -ErrorAction Stop
+Install-Module PackageManagement -RequiredVersion 1.4.8.1 -Repository PSGallery -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop
+```
+
+Si un comando falla, detente y revisa el mensaje; no borres módulos del sistema ni cambies políticas de ejecución globales. Tras instalar, cierra esa ventana y abre otra con -NoProfile. Comprueba:
+
+```powershell
+Import-Module PackageManagement -MinimumVersion 1.4.4 -ErrorAction Stop
+Import-Module PowerShellGet -MinimumVersion 2.2.5 -ErrorAction Stop
+Get-Module PackageManagement,PowerShellGet | Select-Object Name,Version
+Get-Command Install-Module -ErrorAction Stop
+```
+
+Solo si realmente falta ExchangeOnlineManagement (o se requiere actualizar por una incompatibilidad confirmada), instala desde PSGallery en una sesión sin Exchange cargado, con autorización:
+
+```powershell
+Install-Module ExchangeOnlineManagement -Repository PSGallery -Scope CurrentUser -Force -ErrorAction Stop
+```
+
+Cierra y abre una sesión nueva antes de importar. `-DisableWAM` está disponible desde ExchangeOnlineManagement 3.7.2-Preview1; comprueba `(Get-Command Connect-ExchangeOnline).Parameters.ContainsKey('DisableWAM')` y úsalo solo si WAM falla y devuelve True. No deshabilita MFA. No uses -DisableWAM con 3.7.1.
+
+Documentación oficial: [dependencias PowerShellGet 2.2.5](https://www.powershellgallery.com/packages/PowerShellGet/2.2.5), [instalación de gestor de paquetes](https://learn.microsoft.com/powershell/gallery/powershellget/install-powershellget), [Connect-ExchangeOnline](https://learn.microsoft.com/powershell/module/exchangepowershell/connect-exchangeonline).
+
+
 ## Ejecución reutilizable
 
 Desde la carpeta de la demo, con Exchange Online conectado en una sesión dedicada:
@@ -72,7 +113,7 @@ Confirma solo la retirada de las asignaciones directas de Diego para este buzón
 
 ## Incidencias observadas y soluciones
 
-- Conflicto PackageManagement al instalar: actualizar PowerShellGet desde PSGallery con -Scope CurrentUser -Force -AllowClobber, cerrar la sesión de PowerShell y reabrir antes de instalar ExchangeOnlineManagement.
+- Conflicto PackageManagement al instalar: sigue la reparación opcional anterior, en una sesión nueva; no reinstales módulos automáticamente.
 - MissingMethodException / WithBroker: usar powershell.exe -NoProfile, importar ExchangeOnlineManagement y conectar con -DisableWAM temporalmente si WAM falla. MFA permanece aplicable.
 - Aviso 0x8004010F durante creación/replicación: confirmar marca y tipo del buzón, revisar Get-MailboxStatistics y Get-CASMailbox; no crear otro.
 - Error 500 accessDenied al abrir otra pestaña: la apertura mediante carpeta compartida desde el Outlook del usuario funcionó en la prueba; verificar propagación y salud del servicio si reaparece.
