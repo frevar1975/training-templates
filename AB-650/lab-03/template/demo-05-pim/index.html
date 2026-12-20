@@ -20,6 +20,8 @@
 </style>
 </head>
 <body><header><small>AB-650 · LAB 3 · DEMO 03.5</small><h1>Privileged Identity Management</h1><p>De una elegibilidad sin privilegios a un acceso just-in-time con MFA, aprobación y retirada.</p></header>
+<section aria-label="Requisitos de PowerShell" style="max-width:72rem;margin:1rem auto;padding:1rem"><h2>Antes de empezar</h2><p><a href="../../../Test-DemoRequisitos.ps1" download="Test-DemoRequisitos.ps1">Descargar Test-DemoRequisitos.ps1</a></p><p>Guarda el archivo en Descargas y ejecútalo en Windows PowerShell 5.1 de 64 bits antes de conectar al tenant.</p><pre><code>&amp; (Join-Path $env:USERPROFILE 'Downloads\Test-DemoRequisitos.ps1') -Demo '03.05'</code></pre></section>
+
 <main><section><h2>El problema y la solución</h2><p>Un analista debe consultar el Centro de mensajes, pero no necesita un rol administrativo permanente. Un administrador configura PIM; el analista solicita el rol y una segunda identidad decide si autoriza cuatro horas.</p>
 <div class="diagram" tabindex="0" aria-label="Arquitectura de PIM"><svg viewBox="0 0 960 420" role="img" xmlns="http://www.w3.org/2000/svg" aria-labelledby="at ad"><title id="at">Arquitectura PIM, MFA y aprobación</title><desc id="ad">El instructor configura PIM. El solicitante cumple acceso condicional y MFA, solicita activación y una aprobadora autoriza acceso temporal. La desactivación retira el rol activo.</desc>
 <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#526b85" stroke-width="1.7"/></marker></defs>

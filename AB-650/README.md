@@ -1,5 +1,17 @@
 # AB-650 · Centro de demos
 
+## Validar una demo antes de empezar
+
+Desde la página de la demo, selecciona **Descargar Test-DemoRequisitos.ps1** y usa el comando que muestra esa página. El archivo es autónomo y comprueba las dependencias locales de esa demo, incluida la importación de módulos y la disponibilidad de comandos.
+
+Desde la raíz AB-650 de esta edición, también puedes ejecutar el archivo directamente en Windows PowerShell 5.1 de 64 bits:
+
+~~~powershell
+.\Test-DemoRequisitos.ps1 -Demo '02.01'
+~~~
+
+El identificador usa dos dígitos para el lab y dos para la demo. Para DNS en modo simulación usa `-Demo '01.02' -Simulacion`. Si aparece un error, revisa el módulo o comando señalado. La autenticación y los permisos del tenant se comprueban al conectar en la demo.
+
 Plantilla maestra.
 
 
