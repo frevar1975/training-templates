@@ -116,7 +116,7 @@ El índice central permite seleccionar los demos disponibles y abrirlos dentro d
 
 | Demo | Estado | Acceso |
 |---|---|---|
-| 02.1 Buzones compartidos | Disponible (configuración y apertura verificadas; entrega pendiente de confirmación) | [Guía y scripts](lab-02/template/demo-01-buzones/README.md) |
+| 02.1 Buzones compartidos | Disponible (apertura y entrega verificadas; guía renovada con portal, PowerShell, diagnóstico y reinicio) | [Guía y scripts](lab-02/template/demo-01-buzones/README.md) |
 | 02.2 Teams y canales privados | Disponible (membresía y sitio confirmados) | [Guía y scripts](lab-02/template/demo-02-teams/README.md) |
 | 02.3 Copilot en reuniones | Disponible (configuración y retirada verificadas; uso de IA no probado) | [Guía y scripts](lab-02/template/demo-03-copilot/README.md) |
 | 02.4 SharePoint y permisos excesivos | Disponible (configuración, acceso a biblioteca y remediación verificados; denegación visual posterior pendiente) | [Guía y scripts](lab-02/template/demo-04-sharepoint-permisos/README.md) |
@@ -137,4 +137,4 @@ Los nuevos demos se incorporarán al panel conforme estén preparados. Las pági
 
 ## PowerShell y versión gráfica
 
-Los 20 demos incluyen 132 apoyos visuales organizados por paso. En cada página abre **Versión gráfica** o **Apoyo visual** bajo el paso; el botón *Mostrar todas las rutas gráficas* despliega las rutas de navegación y las evidencias. Los enlaces dirigen a los centros de administración reales y documentación oficial. No se muestran pantallas falsas de Microsoft 365. Los pasos de preparación local, diagnóstico parcial y simulación se identifican expresamente; nunca se repite una escritura en ambas modalidades. Para pasos con estado/respaldos, usa un solo ciclo de ejecución y verificación.
+Los 20 demos incluyen apoyos visuales organizados por paso; la demo 02.01 tiene una interfaz propia con rutas Portal / PowerShell / Ambas. En cada página abre **Versión gráfica** o **Apoyo visual** bajo el paso; el botón *Mostrar todas las rutas gráficas* despliega las rutas de navegación y las evidencias. Los enlaces dirigen a los centros de administración reales y documentación oficial. No se muestran pantallas falsas de Microsoft 365. Los pasos de preparación local, diagnóstico parcial y simulación se identifican expresamente; nunca se repite una escritura en ambas modalidades. Para pasos con estado/respaldos, usa un solo ciclo de ejecución y verificación.
