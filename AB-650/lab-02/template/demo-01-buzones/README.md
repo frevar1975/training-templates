@@ -17,11 +17,11 @@ La asignación administrativa no equivale a acceso efectivo; el acceso requiere 
 
 ## Cómo utilizar esta guía
 
-- **Opción A: portal.** Los pasos de Microsoft 365 admin center, Exchange admin center y Outlook Web bastan para realizar y repetir el ejercicio sin scripts. Algunas propiedades técnicas (GUID, ItemCount) se ven con PowerShell si deseas evidencia adicional.
-- **Opción B: PowerShell.** Usa Windows PowerShell 5.1 x64 y una consola limpia exclusivamente para Exchange Online. Las pruebas finales de acceso, envío y recepción se hacen como los usuarios en Outlook Web, no como administrador.
-- En el panel HTML elige **Portal, PowerShell o Ambas**; ambas permite comparar opciones, no repetir cada modificación dos veces. Cada paso incluye un diagrama conceptual, propósito, instrucciones y evidencia esperada.
+- **Alternativa gráfica: portal.** Los pasos de Microsoft 365 admin center, Exchange admin center y Outlook Web bastan para realizar y repetir el ejercicio sin scripts. Algunas propiedades técnicas (GUID, ItemCount) se ven con PowerShell si deseas evidencia adicional.
+- **Ruta principal: PowerShell.** Usa Windows PowerShell 5.1 x64 y una consola limpia exclusivamente para Exchange Online. Las pruebas finales de acceso, envío y recepción se hacen como los usuarios en Outlook Web, no como administrador.
+- En la página HTML los comandos nativos de Exchange aparecen siempre visibles, con explicación de parámetros, y el botón Copiar incluye las variables de esta ejecución. Al final de cada paso abre **Alternativa gráfica** para ver la misma operación en el portal. **Automatización opcional** muestra los atajos del script auxiliar para repetir la demo. Ejecuta solo una alternativa de escritura.
 - No uses usuarios de producción, destinatarios externos ni mensajes reales. No almacenes contraseñas. El buzón compartido debe permanecer bloqueado para inicio directo.
-- El script trabaja exclusivamente con alias y SMTP exactos, tipo SharedMailbox y marca CustomAttribute15=AB650-Lab2-Demo02.1. No adopta otros buzones automáticamente. Si creaste por portal y quieres migrar después a los scripts, usa RegisterPortal solo para el objeto dedicado, atributo vacío y confirmación explícita; si prefieres portal, no necesitas registrar la marca.
+- Las escrituras con PowerShell verifican un buzón marcado de la demo. El script auxiliar trabaja exclusivamente con alias y SMTP exactos, tipo SharedMailbox y marca CustomAttribute15=AB650-Lab2-Demo02.1. No adopta otros buzones automáticamente. Si creaste por portal y quieres migrar después a los scripts, usa RegisterPortal solo para el objeto dedicado, atributo vacío y confirmación explícita; si prefieres portal, no necesitas registrar la marca.
 - Los estados de progreso de la página se guardan localmente si el navegador permite almacenamiento. Son marcas del instructor, no confirmación automática del tenant.
 
 ## Identidades y ejecución
@@ -59,28 +59,29 @@ No vuelvas a generar RunId entre el envío y la consulta de Message Trace.
 ### Acciones comunes
 - Usa un tenant de laboratorio autorizado. Diego y Joni deben tener buzones de usuario operativos y licencia de Exchange Online.
 - Abre ventanas InPrivate separadas para Diego y Joni. Mantén al administrador en otra sesión; no compartas credenciales.
-- Elige Portal o PowerShell para las acciones administrativas. Las pruebas como usuario se hacen siempre desde Outlook Web.
+- PowerShell es la demostración principal. El portal muestra la operación equivalente; no hagas dos veces la misma modificación.
 
-### Opción A. Portal
-1. Abre Microsoft 365 admin center → Users → Active users. Comprueba que DiegoS y JoniS existen y tienen licencia de Exchange Online.
-2. Abre Exchange admin center → Recipients → Mailboxes. Confirma que ambos son buzones de usuario y que tienes permisos de administración de Exchange.
-3. Si ya completaste una ejecución, ve al paso Reiniciar antes de intentar la prueba negativa.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Validar requisitos locales
 
-### Opción B. PowerShell
-#### Validar requisitos locales
+Comprueba PowerShell, .NET y ExchangeOnlineManagement antes de conectar. El validador no cambia el tenant.
 
 ~~~powershell
 & (Join-Path $demoRoot '..\..\..\Test-DemoRequisitos.ps1') -Demo '02.01'
 if ($LASTEXITCODE -ne 0) { throw 'Resuelve los requisitos antes de conectar.' }
 ~~~
 
-#### Instalar faltantes (solo si el validador lo indica y autorizas la instalación)
+#### 2. Instalar faltantes (solo si el validador lo indica y autorizas la instalación)
+
+Ejecuta únicamente cuando falte algún requisito. Después, vuelve a ejecutar la validación.
 
 ~~~powershell
 & (Join-Path $demoRoot '..\..\..\Test-DemoRequisitos.ps1') -Demo '02.01' -Instalar
 ~~~
 
-#### Conectar en Windows PowerShell 5.1 x64 limpio
+#### 3. Conectar en Windows PowerShell 5.1 x64 limpio
+
+Import-Module carga el cliente; Connect-ExchangeOnline autentica al administrador; Get-AcceptedDomain comprueba que elegiste el tenant correcto.
 
 ~~~powershell
 $admin = (Read-Host 'UPN del administrador autorizado').Trim()
@@ -92,9 +93,16 @@ Get-Mailbox -Identity $delegate | Format-List DisplayName,RecipientTypeDetails
 Get-Mailbox -Identity $recipient | Format-List DisplayName,RecipientTypeDetails
 ~~~
 
+
 **Evidencia esperada:** Dos UserMailbox y una conexión administrativa al tenant correcto. Validador local [OK] (solo ruta PowerShell).
 
 **Riesgos / errores comunes:** No mezcles Graph, Teams y Exchange en una consola con conflictos de módulos. Si aparece WithBroker/MissingMethodException, abre powershell.exe -NoProfile; si WAM falla, comprueba si Connect-ExchangeOnline admite -DisableWAM antes de usarlo. No desactives MFA.
+
+### Alternativa gráfica: Portal
+1. Abre Microsoft 365 admin center → Users → Active users. Comprueba que DiegoS y JoniS existen y tienen licencia de Exchange Online.
+2. Abre Exchange admin center → Recipients → Mailboxes. Confirma que ambos son buzones de usuario y que tienes permisos de administración de Exchange.
+3. Si ya completaste una ejecución, ve al paso Reiniciar antes de intentar la prueba negativa.
+
 
 [Exchange admin center](https://admin.exchange.microsoft.com) · [Microsoft 365 admin center](https://admin.cloud.microsoft) · [Conectar Exchange PowerShell](https://learn.microsoft.com/powershell/exchange/connect-to-exchange-online-powershell)
 
@@ -103,27 +111,96 @@ Get-Mailbox -Identity $recipient | Format-List DisplayName,RecipientTypeDetails
 **Por qué:** El buzón común es un recurso de Exchange, no una identidad para iniciar sesión. Se conserva entre ejecuciones para evitar duplicados y esperas de aprovisionamiento.
 
 ### Acciones comunes
-- Nombre: AB650 Training Support. Alias: ab650-training-support. SMTP: `ab650-training-support@<tenant>.onmicrosoft.com`.
+- Nombre: AB650 Training Support. Alias: ab650-training-support. SMTP: ab650-training-support@<tenant>.onmicrosoft.com.
 - Antes de conceder permisos, verifica en Microsoft 365 admin center → Users → Active users → AB650 Training Support → Block sign-in que el inicio de sesión del recurso esté bloqueado. No cambies la contraseña ni licencias del buzón.
 - Si existe un objeto con ese alias que no pertenece al ejercicio, detente. No lo borres ni lo conviertas.
 
-### Opción A. Portal
-1. Exchange admin center → Recipients → Mailboxes → Add a shared mailbox.
-2. Completa nombre, alias y dirección exacta; crea solo si no existe. Si ya existe, abre sus detalles y verifica el tipo Shared mailbox.
-3. No agregues miembros durante la creación. Comprueba que el recurso no está oculto de las listas de direcciones y que el inicio directo está bloqueado (Microsoft 365 admin center).
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Consultar si el alias ya existe
 
-### Opción B. PowerShell
-#### Preparar solo si falta; reutilizar si ya existe
+Get-Mailbox con -Filter busca el recurso por alias y devuelve sus propiedades. Si no existe, no aparecerá una fila.
 
 ~~~powershell
-& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action Prepare
+Get-Mailbox -Filter "Alias -eq 'ab650-training-support'" -ErrorAction Stop |
+    Format-List DisplayName,Alias,PrimarySmtpAddress,RecipientTypeDetails,CustomAttribute15
 ~~~
 
-#### Verificar propiedades del buzón
+#### 2. Crear el buzón compartido con New-Mailbox (si no existe)
+
+-Shared crea el tipo correcto; -Name identifica el objeto; -DisplayName aparece en Outlook; -Alias y -PrimarySmtpAddress determinan su dirección. Set-Mailbox deja una marca exclusiva de la demo para proteger las operaciones repetidas.
+
+~~~powershell
+$null = Get-AcceptedDomain -Identity $tenant -ErrorAction Stop
+$found = @(Get-Mailbox -Filter "Alias -eq 'ab650-training-support'" -ErrorAction Stop)
+if ($found.Count -gt 1) { throw 'Alias ambiguo. Detener.' }
+if ($found.Count -eq 0) {
+    if (Get-Recipient -Identity $shared -ErrorAction SilentlyContinue) {
+        throw 'La direccion ya existe. Detener.'
+    }
+    if ((Read-Host "CREAR el buzon de laboratorio $shared") -cne 'CREAR') { throw 'Cancelado.' }
+    New-Mailbox -Shared -Name 'AB650-Training-Support' -DisplayName 'AB650 Training Support' -Alias 'ab650-training-support' -PrimarySmtpAddress $shared -ErrorAction Stop
+    Set-Mailbox -Identity $shared -CustomAttribute15 'AB650-Lab2-Demo02.1' -ErrorAction Stop
+} else {
+    $box = $found[0]
+    if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or $box.PrimarySmtpAddress.ToString() -ne $shared) {
+        throw 'El objeto existe pero no coincide con el laboratorio.'
+    }
+    if ($box.CustomAttribute15 -ne 'AB650-Lab2-Demo02.1') {
+        Write-Warning 'Buzon sin marca: revisa y registra solo si pertenece a esta demo.'
+    } else {
+        Write-Host '[OK] Buzon de laboratorio existente: se reutiliza.'
+    }
+}
+~~~
+
+#### 3. Verificar propiedades del buzón
+
+Confirma SharedMailbox, dirección, visibilidad y marca. No confundas el objeto existente con un buzón operativo de otro ejercicio.
 
 ~~~powershell
 $mbx = Get-Mailbox -Identity $shared
 $mbx | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,HiddenFromAddressListsEnabled,CustomAttribute15
+~~~
+
+#### 4. Registrar explícitamente un buzón de una ejecución anterior (solo si falta la marca)
+
+No crea ni elimina nada; coloca la marca de protección después de revisar objeto y delegaciones. Omite este bloque si ya tiene la marca o no pertenece al laboratorio.
+
+~~~powershell
+$null = Get-AcceptedDomain -Identity $tenant -ErrorAction Stop
+$box = Get-Mailbox -Identity $shared -ErrorAction Stop
+if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or
+    $box.PrimarySmtpAddress.ToString() -ne $shared -or
+    $box.Alias -ne 'ab650-training-support' -or
+    $box.DisplayName -ne 'AB650 Training Support' -or
+    $box.CustomAttribute15) { throw 'Objeto no elegible; no registrar.' }
+$box | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,CustomAttribute15
+Get-MailboxPermission -Identity $shared | Format-Table User,AccessRights,Deny,IsInherited
+Get-RecipientPermission -Identity $shared | Format-Table Trustee,AccessRights
+if ((Read-Host 'REGISTRAR solo si confirmas que es el buzon dedicado de esta demo') -cne 'REGISTRAR') {
+    throw 'Cancelado.'
+}
+Set-Mailbox -Identity $shared -CustomAttribute15 'AB650-Lab2-Demo02.1' -ErrorAction Stop
+~~~
+
+
+**Evidencia esperada:** SharedMailbox, SMTP exacto, visible y bloqueado para inicio de sesión directo. El script exige marca AB650-Lab2-Demo02.1; una ruta enteramente gráfica no necesita esa marca.
+
+**Riesgos / errores comunes:** Si el buzón existe sin marca y es el que creaste para esta demo, usa el bloque de registro explícito del paso. Nunca adoptes un buzón operativo. También puedes usar el script RegisterPortal; elige solo una alternativa.
+
+### Alternativa gráfica: Portal
+1. Exchange admin center → Recipients → Mailboxes → Add a shared mailbox.
+2. Completa nombre, alias y dirección exacta; crea solo si no existe. Si ya existe, abre sus detalles y verifica el tipo Shared mailbox.
+3. No agregues miembros durante la creación. Comprueba que el recurso no está oculto de las listas de direcciones y que el inicio directo está bloqueado (Microsoft 365 admin center).
+
+### Automatización opcional: script reutilizable
+
+Usa este atajo en lugar de los comandos de escritura anteriores, nunca además de ellos.
+
+#### Preparar solo si falta; reutilizar si ya existe
+
+~~~powershell
+& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action Prepare
 ~~~
 
 #### Solo si lo creaste por portal y quieres usar después el script: registro explícito
@@ -131,10 +208,6 @@ $mbx | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,HiddenFro
 ~~~powershell
 & (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action RegisterPortal
 ~~~
-
-**Evidencia esperada:** SharedMailbox, SMTP exacto, visible y bloqueado para inicio de sesión directo. El script exige marca AB650-Lab2-Demo02.1; una ruta enteramente gráfica no necesita esa marca.
-
-**Riesgos / errores comunes:** La ruta PowerShell no adopta automáticamente un buzón creado por portal. RegisterPortal exige atributo vacío, nombre/dirección/tipo exactos, revisión de permisos y confirmación REGISTRAR de propiedad de laboratorio. No lo uses con buzones operativos.
 
 [Crear buzón compartido](https://learn.microsoft.com/exchange/collaboration-exo/shared-mailboxes) · [Buzones compartidos y bloqueo de inicio](https://learn.microsoft.com/microsoft-365/admin/email/about-shared-mailboxes)
 
@@ -147,19 +220,10 @@ $mbx | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,HiddenFro
 - Revisa si hay grupos u otras asignaciones que otorguen acceso indirecto. Si existen, no las elimines automáticamente; registra el escenario y no declares una prueba negativa concluyente.
 - Como Diego, una prueba de apertura del buzón sin permisos debería fallar si no existe acceso indirecto. No intentes iniciar sesión usando la cuenta compartida.
 
-### Opción A. Portal
-1. Exchange admin center → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
-2. Inspecciona Read and manage (Full Access) y Send as. Diego no debe estar asignado directamente a ninguno antes de la práctica.
-3. Registra los usuarios/grupos que aparezcan. No elimines permisos de terceros.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Inventario de permisos (solo lectura)
 
-### Opción B. PowerShell
-#### Consultar estado de las delegaciones
-
-~~~powershell
-& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action Status
-~~~
-
-#### Inventario de permisos (solo lectura)
+Consulta las ACL completas y las asignaciones SendAs. SELF es una entrada del sistema, no el permiso de Diego.
 
 ~~~powershell
 Get-MailboxPermission -Identity $shared |
@@ -168,9 +232,36 @@ Get-RecipientPermission -Identity $shared |
     Format-Table Trustee,AccessRights,IsInherited -AutoSize
 ~~~
 
+#### 2. Filtrar solo las asignaciones de Diego
+
+-User selecciona el delegado en la ACL del buzón y -Trustee selecciona el delegado en permisos de destinatario. Antes del ejercicio, no debe existir una concesión directa.
+
+~~~powershell
+Get-MailboxPermission -Identity $shared -User $delegate |
+    Format-List User,AccessRights,Deny,IsInherited
+Get-RecipientPermission -Identity $shared -Trustee $delegate |
+    Format-List Trustee,AccessRights,IsInherited
+~~~
+
+
 **Evidencia esperada:** FullAccessDirect=False y SendAsDirect=False para Diego. Si las condiciones se cumplen, la prueba de apertura sin permisos falla.
 
 **Riesgos / errores comunes:** No borres las entradas NT AUTHORITY\SELF ni permisos heredados. Este lab no resetea políticas ni grupos de terceros.
+
+### Alternativa gráfica: Portal
+1. Exchange admin center → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
+2. Inspecciona Read and manage (Full Access) y Send as. Diego no debe estar asignado directamente a ninguno antes de la práctica.
+3. Registra los usuarios/grupos que aparezcan. No elimines permisos de terceros.
+
+### Automatización opcional: script reutilizable
+
+Usa este atajo en lugar de los comandos de escritura anteriores, nunca además de ellos.
+
+#### Consultar estado de las delegaciones
+
+~~~powershell
+& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action Status
+~~~
 
 [Delegación de buzones](https://learn.microsoft.com/exchange/recipients-in-exchange-online/manage-permissions-for-recipients)
 
@@ -182,19 +273,39 @@ Get-RecipientPermission -Identity $shared |
 - Confirma que el inicio de sesión directo del buzón sigue bloqueado. No asignes SendAs todavía.
 - La asignación debe ser directa para Diego, con Deny=False. Dale tiempo a Exchange para propagar el cambio antes de juzgar la prueba funcional.
 
-### Opción A. Portal
-1. Exchange admin center → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
-2. En Read and manage (Full Access) pulsa Edit, Add members, selecciona Diego Siciliani, Save y Confirm.
-3. Vuelve a abrir Mailbox delegation: Diego figura en Full Access, no en Send as.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Asignar FullAccess con Add-MailboxPermission
 
-### Opción B. PowerShell
-#### Otorgar FullAccess con confirmación y sin duplicados
+-Identity es el buzón, -User es Diego, -AccessRights FullAccess permite abrir y gestionar el contenido; -AutoMapping:$false evita depender del automapeo. La comprobación previa evita duplicar el permiso.
 
 ~~~powershell
-& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action FullAccess
+$null = Get-AcceptedDomain -Identity $tenant -ErrorAction Stop
+$box = Get-Mailbox -Identity $shared -ErrorAction Stop
+if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or
+    $box.PrimarySmtpAddress.ToString() -ne $shared -or
+    $box.Alias -ne 'ab650-training-support' -or
+    $box.CustomAttribute15 -ne 'AB650-Lab2-Demo02.1') {
+    throw 'No es el buzon marcado del laboratorio. Revisa el paso 02.'
+}
+$null = Get-Mailbox -Identity $delegate -ErrorAction Stop
+$entries = @(Get-MailboxPermission -Identity $shared -User $delegate -ErrorAction Stop)
+if (@($entries | Where-Object { $_.AccessRights -contains 'FullAccess' -and $_.Deny }).Count) {
+    throw 'Existe una denegacion; revisar sin modificar.'
+}
+$directFull = @($entries | Where-Object {
+    $_.AccessRights -contains 'FullAccess' -and !$_.Deny -and !$_.IsInherited
+})
+if ($directFull.Count) {
+    Write-Host '[OK] FullAccess ya existe; no se duplica.'
+} else {
+    if ((Read-Host 'FULLACCESS para confirmar la concesion a Diego') -cne 'FULLACCESS') { throw 'Cancelado.' }
+    Add-MailboxPermission -Identity $shared -User $delegate -AccessRights FullAccess -InheritanceType All -AutoMapping:$false -ErrorAction Stop
+}
 ~~~
 
-#### Comprobar permiso directo
+#### 2. Comprobar permiso directo
+
+Valida FullAccess con Deny=False e IsInherited=False. SendAs debe continuar ausente.
 
 ~~~powershell
 Get-MailboxPermission -Identity $shared -User $delegate |
@@ -203,9 +314,25 @@ Get-RecipientPermission -Identity $shared -Trustee $delegate |
     Format-List Trustee,AccessRights
 ~~~
 
+
 **Evidencia esperada:** FullAccessDirect=True, SendAsDirect=False. FullAccess con Deny=False e IsInherited=False.
 
 **Riesgos / errores comunes:** PowerShell configura AutoMapping=false para esta demo. El automapeo es una comodidad de Outlook de escritorio, no una prueba de acceso efectivo en Outlook Web.
+
+### Alternativa gráfica: Portal
+1. Exchange admin center → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
+2. En Read and manage (Full Access) pulsa Edit, Add members, selecciona Diego Siciliani, Save y Confirm.
+3. Vuelve a abrir Mailbox delegation: Diego figura en Full Access, no en Send as.
+
+### Automatización opcional: script reutilizable
+
+Usa este atajo en lugar de los comandos de escritura anteriores, nunca además de ellos.
+
+#### Otorgar FullAccess con confirmación y sin duplicados
+
+~~~powershell
+& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action FullAccess
+~~~
 
 [Permisos de destinatarios](https://learn.microsoft.com/exchange/recipients-in-exchange-online/manage-permissions-for-recipients)
 
@@ -214,16 +341,15 @@ Get-RecipientPermission -Identity $shared -Trustee $delegate |
 **Por qué:** La prueba decisiva de FullAccess es poder abrir y leer el contenido como Diego, no solo visualizar la asignación administrativa.
 
 ### Acciones comunes
-- Abre una ventana InPrivate nueva → Outlook Web → inicia sesión como DiegoS (`DiegoS@<tenant>.onmicrosoft.com`).
-- Método A: foto de perfil → Abrir otro buzón / Open another mailbox → `ab650-training-support@<tenant>.onmicrosoft.com` → Abrir.
-- Método B si el anterior falla: desde el árbol de carpetas, clic derecho en Carpetas o Compartido conmigo → Agregar carpeta o buzón compartido → `ab650-training-support@<tenant>.onmicrosoft.com`. Expande y abre Bandeja de entrada.
+- Abre una ventana InPrivate nueva → Outlook Web → inicia sesión como DiegoS (DiegoS@<tenant>.onmicrosoft.com).
+- Método A: foto de perfil → Abrir otro buzón / Open another mailbox → ab650-training-support@<tenant>.onmicrosoft.com → Abrir.
+- Método B si el anterior falla: desde el árbol de carpetas, clic derecho en Carpetas o Compartido conmigo → Agregar carpeta o buzón compartido → ab650-training-support@<tenant>.onmicrosoft.com. Expande y abre Bandeja de entrada.
 - Registra si puedes abrir las carpetas. Si aparece 500 AccessDeniedException, no recrees el buzón: abre el paso de diagnóstico.
 
-### Opción A. Portal
-1. La prueba es funcional desde Outlook, idéntica para ambas rutas. Registra una evidencia de la bandeja de entrada o de una carpeta abierta como Diego.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Verificar configuración sin modificar nada (no sustituye la prueba en Outlook)
 
-### Opción B. PowerShell
-#### Verificar configuración sin modificar nada (no sustituye la prueba en Outlook)
+Get-CASMailbox confirma si Outlook Web está habilitado. Los permisos en el directorio no sustituyen la prueba funcional de apertura.
 
 ~~~powershell
 Get-MailboxPermission -Identity $shared -User $delegate |
@@ -231,9 +357,14 @@ Get-MailboxPermission -Identity $shared -User $delegate |
 Get-CASMailbox -Identity $shared | Format-List OWAEnabled
 ~~~
 
+
 **Evidencia esperada:** Diego puede expandir y abrir el buzón. Si en la línea base SendAs estaba ausente, aún no debería poder enviar con la identidad compartida.
 
 **Riesgos / errores comunes:** Que aparezca el nombre del buzón en el árbol no prueba acceso. Si no abre, espera propagación, usa sesión limpia y diagnostica.
+
+### Alternativa gráfica: Portal
+1. La prueba es funcional desde Outlook, idéntica para ambas rutas. Registra una evidencia de la bandeja de entrada o de una carpeta abierta como Diego.
+
 
 [Outlook Web](https://outlook.office.com) · [Abrir un buzón compartido](https://support.microsoft.com/en-us/outlook/sharing/open-and-use-a-shared-mailbox-in-outlook)
 
@@ -242,31 +373,63 @@ Get-CASMailbox -Identity $shared | Format-List OWAEnabled
 **Por qué:** SendAs permite enviar con la identidad del buzón común. Es independiente de FullAccess. El remitente que ve Joni debe ser Training Support.
 
 ### Acciones comunes
-- Verifica la línea base de SendAs antes de concederlo. Si quieres mostrar una prueba negativa, intenta enviar desde Diego como Training Support antes de esta asignación, con asunto `AB650-0201-<RunId>`-NEG; no uses ese asunto para la prueba positiva.
+- Verifica la línea base de SendAs antes de concederlo. Si quieres mostrar una prueba negativa, intenta enviar desde Diego como Training Support antes de esta asignación, con asunto AB650-0201-<RunId>-NEG; no uses ese asunto para la prueba positiva.
 - Evita usar Send on behalf: mostraría al delegado en representación del buzón. Mantén el alcance únicamente a Diego.
 
-### Opción A. Portal
-1. Exchange admin center → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
-2. En Send as pulsa Edit → Add members → Diego Siciliani → Save → Confirm.
-3. Comprueba que Diego figura en Full Access y Send as.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Asignar SendAs con Add-RecipientPermission
 
-### Opción B. PowerShell
-#### Otorgar SendAs con confirmación y sin duplicados
+-Trustee identifica al usuario que enviará como el buzón; -AccessRights SendAs hace que el destinatario vea el buzón compartido como remitente. El comando no concede acceso a las carpetas.
 
 ~~~powershell
-& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action SendAs
+$null = Get-AcceptedDomain -Identity $tenant -ErrorAction Stop
+$box = Get-Mailbox -Identity $shared -ErrorAction Stop
+if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or
+    $box.PrimarySmtpAddress.ToString() -ne $shared -or
+    $box.Alias -ne 'ab650-training-support' -or
+    $box.CustomAttribute15 -ne 'AB650-Lab2-Demo02.1') {
+    throw 'No es el buzon marcado del laboratorio. Revisa el paso 02.'
+}
+$null = Get-Mailbox -Identity $delegate -ErrorAction Stop
+$directSend = @(Get-RecipientPermission -Identity $shared -Trustee $delegate -ErrorAction Stop |
+    Where-Object { $_.AccessRights -contains 'SendAs' -and !$_.IsInherited -and
+        ($null -eq $_.AccessControlType -or $_.AccessControlType -eq 'Allow') })
+if ($directSend.Count) {
+    Write-Host '[OK] SendAs ya existe; no se duplica.'
+} else {
+    if ((Read-Host 'SENDAS para confirmar la concesion a Diego') -cne 'SENDAS') { throw 'Cancelado.' }
+    Add-RecipientPermission -Identity $shared -Trustee $delegate -AccessRights SendAs -ErrorAction Stop
+}
 ~~~
 
-#### Comprobar las dos asignaciones
+#### 2. Comprobar las dos asignaciones
+
+Confirma por separado las dos asignaciones. FullAccess y SendAs no son equivalentes.
 
 ~~~powershell
 Get-MailboxPermission -Identity $shared -User $delegate | Format-List User,AccessRights,Deny,IsInherited
 Get-RecipientPermission -Identity $shared -Trustee $delegate | Format-List Trustee,AccessRights
 ~~~
 
+
 **Evidencia esperada:** SendAsDirect=True y FullAccessDirect=True. Ambos son permisos de delegado independientes.
 
 **Riesgos / errores comunes:** No se debe confundir SendAs con envío delegado SendOnBehalf. La configuración no demuestra todavía la entrega. Si se acaba de otorgar, espera propagación.
+
+### Alternativa gráfica: Portal
+1. Exchange admin center → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
+2. En Send as pulsa Edit → Add members → Diego Siciliani → Save → Confirm.
+3. Comprueba que Diego figura en Full Access y Send as.
+
+### Automatización opcional: script reutilizable
+
+Usa este atajo en lugar de los comandos de escritura anteriores, nunca además de ellos.
+
+#### Otorgar SendAs con confirmación y sin duplicados
+
+~~~powershell
+& (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action SendAs
+~~~
 
 [Permisos Full Access, Send As y Send on Behalf](https://learn.microsoft.com/exchange/recipients-in-exchange-online/manage-permissions-for-recipients)
 
@@ -276,15 +439,14 @@ Get-RecipientPermission -Identity $shared -Trustee $delegate | Format-List Trust
 
 ### Acciones comunes
 - Como Diego, abre Outlook Web → Correo nuevo → Opciones → Mostrar De. Si el campo no se muestra, busca la opción de mostrarlo en el menú de composición.
-- En De, selecciona Otra dirección de correo electrónico → `ab650-training-support@<tenant>.onmicrosoft.com`. En Para escribe `JoniS@<tenant>.onmicrosoft.com`.
-- Asunto exacto: `AB650-0201-<RunId>`. Cuerpo: Mensaje de prueba AB-650 Demo 02.01, sin información real ni adjuntos. Envía una sola vez.
-- Abre otra sesión InPrivate como Joni. Busca el asunto exacto, abre el mensaje y verifica que De corresponde a `ab650-training-support@<tenant>.onmicrosoft.com`, no a Diego.
+- En De, selecciona Otra dirección de correo electrónico → ab650-training-support@<tenant>.onmicrosoft.com. En Para escribe JoniS@<tenant>.onmicrosoft.com.
+- Asunto exacto: AB650-0201-<RunId>. Cuerpo: Mensaje de prueba AB-650 Demo 02.01, sin información real ni adjuntos. Envía una sola vez.
+- Abre otra sesión InPrivate como Joni. Busca el asunto exacto, abre el mensaje y verifica que De corresponde a ab650-training-support@<tenant>.onmicrosoft.com, no a Diego.
 
-### Opción A. Portal
-1. La prueba se realiza en Outlook Web, sin credenciales del buzón compartido. Registra la vista del destinatario y el asunto exacto.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Generar y mostrar los datos de prueba (no envía correo)
 
-### Opción B. PowerShell
-#### Generar y mostrar los datos de prueba (no envía correo)
+Muestra los valores para copiar en Outlook. La prueba se ejecuta como Diego, no desde la sesión administrativa.
 
 ~~~powershell
 Write-Host "From: $shared"
@@ -292,9 +454,14 @@ Write-Host "To: $recipient"
 Write-Host "Subject: $subject"
 ~~~
 
+
 **Evidencia esperada:** En la sesión de Joni, el mensaje de la ejecución actual está recibido y el campo De contiene AB650 Training Support.
 
 **Riesgos / errores comunes:** No uses SMTP directo ni scripts de envío como administrador: eso no probaría que Diego ejerció SendAs. No envíes fuera del tenant.
+
+### Alternativa gráfica: Portal
+1. La prueba se realiza en Outlook Web, sin credenciales del buzón compartido. Registra la vista del destinatario y el asunto exacto.
+
 
 [Outlook Web](https://outlook.office.com)
 
@@ -306,13 +473,10 @@ Write-Host "Subject: $subject"
 - No vuelvas a enviar automáticamente si la traza todavía no aparece; puede tardar en indexarse. Refresca después de unos minutos.
 - Delivered significa entrega de transporte. No identifica por sí solo al actor que envió y no demuestra que se pueda abrir el buzón. Contrasta con la prueba visual como Diego y Joni.
 
-### Opción A. Portal
-1. Exchange admin center → Mail flow → Message trace → Start a trace.
-2. Remitente: `ab650-training-support@<tenant>.onmicrosoft.com`. Destinatario: `JoniS@<tenant>.onmicrosoft.com`. Rango: última hora o intervalo de la prueba.
-3. Ejecuta la búsqueda, identifica el asunto `AB650-0201-<RunId>`, revisa Status. Abre el detalle del mensaje para inspeccionar los eventos y el destinatario.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Message Trace V2 — consulta directa
 
-### Opción B. PowerShell
-#### Message Trace V2 — consulta directa
+Filtra por remitente, destinatario, ventana de una hora y asunto único. Delivered demuestra entrega de transporte de esta ejecución.
 
 ~~~powershell
 $end = Get-Date
@@ -325,15 +489,25 @@ Get-MessageTraceV2 `
     Format-Table Received,SenderAddress,RecipientAddress,Subject,Status -AutoSize
 ~~~
 
+
+**Evidencia esperada:** Una fila del asunto de esta ejecución con SenderAddress = Training Support, RecipientAddress = Joni y Status = Delivered. Si Pending, espera; Failed requiere investigar detalle.
+
+**Riesgos / errores comunes:** Si no hay filas, confirma hora, dirección, asunto exacto y permisos de administración de trazas. No utilices una fila histórica ni sin asunto como evidencia de una ejecución nueva.
+
+### Alternativa gráfica: Portal
+1. Exchange admin center → Mail flow → Message trace → Start a trace.
+2. Remitente: ab650-training-support@<tenant>.onmicrosoft.com. Destinatario: JoniS@<tenant>.onmicrosoft.com. Rango: última hora o intervalo de la prueba.
+3. Ejecuta la búsqueda, identifica el asunto AB650-0201-<RunId>, revisa Status. Abre el detalle del mensaje para inspeccionar los eventos y el destinatario.
+
+### Automatización opcional: script reutilizable
+
+Usa este atajo en lugar de los comandos de escritura anteriores, nunca además de ellos.
+
 #### Consulta reproducible desde el script
 
 ~~~powershell
 & (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action Trace -RunId $runId
 ~~~
-
-**Evidencia esperada:** Una fila del asunto de esta ejecución con SenderAddress = Training Support, RecipientAddress = Joni y Status = Delivered. Si Pending, espera; Failed requiere investigar detalle.
-
-**Riesgos / errores comunes:** Si no hay filas, confirma hora, dirección, asunto exacto y permisos de administración de trazas. No utilices una fila histórica ni sin asunto como evidencia de una ejecución nueva.
 
 [Message trace en EAC](https://learn.microsoft.com/exchange/monitoring/trace-an-email-message/message-trace-modern-eac) · [Get-MessageTraceV2](https://learn.microsoft.com/powershell/module/exchange/get-messagetracev2)
 
@@ -347,15 +521,10 @@ Get-MessageTraceV2 `
 - Si los permisos y propiedades son correctos, revisa Service health y realiza Recipient Diagnostic en Exchange admin center → Troubleshoot → Diagnostics → Recipient. Indica el SMTP del buzón.
 - Solo después de confirmar que el buzón es de laboratorio y que la espera/sesión limpia no resolvieron el problema, considera reasignar exclusivamente FullAccess de Diego. La retirada interrumpe temporalmente su acceso; no modifica SendAs. Espera la propagación y vuelve a probar.
 
-### Opción A. Portal
-1. Recipients → Mailboxes → AB650 Training Support: verifica el tipo SharedMailbox, dirección, que no está oculto y sus dos delegaciones.
-2. En los detalles del buzón, revisa Manage email apps / administración de aplicaciones de correo si aparece; confirma Outlook on the web habilitado. Recipient Diagnostic aporta evidencia del aprovisionamiento. Si el portal no expone MailboxGuid o ItemCount, usa la lectura PowerShell opcional; no cambies la configuración solo para mostrarla.
-3. Exchange admin center → Troubleshoot → Diagnostics → Recipient. Ejecuta el diagnóstico con `ab650-training-support@<tenant>.onmicrosoft.com`; Microsoft 365 admin center → Health → Service health.
-4. Si procede la reparación y estás autorizado: Mailbox delegation → Read and manage → quitar SOLO Diego → Guardar; volver a agregar Diego → Guardar. No retires Send as ni otras asignaciones.
-5. Cierra todas las ventanas de Diego. Abre una InPrivate nueva y prueba Abrir otro buzón. Si persiste, documenta y escala a soporte, sin recrear el buzón.
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Lectura de propiedades, permisos y estado del almacén
 
-### Opción B. PowerShell
-#### Lectura de propiedades, permisos y estado del almacén
+Get-Mailbox comprueba el tipo y la visibilidad, Get-CASMailbox el acceso OWA y Get-MailboxStatistics la existencia del almacén. Las dos consultas de permisos verifican las delegaciones.
 
 ~~~powershell
 $mbx = Get-Mailbox -Identity $shared
@@ -365,6 +534,51 @@ Get-RecipientPermission -Identity $shared -Trustee $delegate | Format-List Trust
 Get-CASMailbox -Identity $shared | Format-List OWAEnabled
 Get-MailboxStatistics -Identity $shared | Format-List DisplayName,MailboxGuid,ItemCount
 ~~~
+
+#### 2. Reparar FullAccess con Remove-MailboxPermission y Add-MailboxPermission (solo ante incidencia)
+
+Reproduce la reasignación que usamos durante la clase: retira y restaura exclusivamente FullAccess directo de Diego, preservando SendAs. Si Add falla, restaura el permiso antes de seguir.
+
+~~~powershell
+$box = Get-Mailbox -Identity $shared -ErrorAction Stop
+if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or $box.PrimarySmtpAddress.ToString() -ne $shared -or $box.CustomAttribute15 -ne 'AB650-Lab2-Demo02.1') { throw 'Objeto no validado como buzón de esta demo.' }
+$entries = @(Get-MailboxPermission -Identity $shared -User $delegate -ErrorAction Stop)
+if (@($entries | Where-Object { $_.AccessRights -contains 'FullAccess' -and $_.Deny }).Count) { throw 'Existe una denegación; revisar sin modificar.' }
+if (!($entries | Where-Object { $_.AccessRights -contains 'FullAccess' -and !$_.Deny -and !$_.IsInherited })) { throw 'No hay FullAccess directo que reparar.' }
+if ((Read-Host 'REPARAR para retirar y restaurar SOLO FullAccess de Diego') -cne 'REPARAR') { throw 'Cancelado.' }
+Remove-MailboxPermission -Identity $shared -User $delegate -AccessRights FullAccess -InheritanceType All -Confirm:$false -ErrorAction Stop
+try {
+    Add-MailboxPermission -Identity $shared -User $delegate -AccessRights FullAccess -InheritanceType All -AutoMapping:$false -ErrorAction Stop
+} catch {
+    Write-Warning 'FullAccess se retiro; la restauracion fallo. Verifica y restaura antes de continuar.'
+    throw
+}
+~~~
+
+#### 3. Comprobar tras la reparación
+
+Comprueba ambos permisos después de reparar. Espera propagación antes de reabrir el buzón en una nueva sesión.
+
+~~~powershell
+Get-MailboxPermission -Identity $shared -User $delegate | Format-List User,AccessRights,Deny,IsInherited
+Get-RecipientPermission -Identity $shared -Trustee $delegate | Format-List Trustee,AccessRights
+~~~
+
+
+**Evidencia esperada:** SharedMailbox, HiddenFromAddressListsEnabled=False, OWAEnabled=True, GUID válido, permisos correctos. La prueba funcional requiere abrir el buzón. Si el servicio no ha propagado, registra PENDIENTE.
+
+**Riesgos / errores comunes:** No retires licencias, no borres el objeto, no elimines entradas SELF y no deshabilites MFA. No repitas reasignaciones sucesivas. La experiencia observada no demuestra que la reasignación fuera la única causa. Si la retirada manual funciona y el nuevo Add falla, restaura específicamente FullAccess con el bloque Add-MailboxPermission del paso 4 o la acción FullAccess tras revisar el error. No vuelvas a retirar otros permisos.
+
+### Alternativa gráfica: Portal
+1. Recipients → Mailboxes → AB650 Training Support: verifica el tipo SharedMailbox, dirección, que no está oculto y sus dos delegaciones.
+2. En los detalles del buzón, revisa Manage email apps / administración de aplicaciones de correo si aparece; confirma Outlook on the web habilitado. Recipient Diagnostic aporta evidencia del aprovisionamiento. Si el portal no expone MailboxGuid o ItemCount, usa la lectura PowerShell opcional; no cambies la configuración solo para mostrarla.
+3. Exchange admin center → Troubleshoot → Diagnostics → Recipient. Ejecuta el diagnóstico con ab650-training-support@<tenant>.onmicrosoft.com; Microsoft 365 admin center → Health → Service health.
+4. Si procede la reparación y estás autorizado: Mailbox delegation → Read and manage → quitar SOLO Diego → Guardar; volver a agregar Diego → Guardar. No retires Send as ni otras asignaciones.
+5. Cierra todas las ventanas de Diego. Abre una InPrivate nueva y prueba Abrir otro buzón. Si persiste, documenta y escala a soporte, sin recrear el buzón.
+
+### Automatización opcional: script reutilizable
+
+Usa este atajo en lugar de los comandos de escritura anteriores, nunca además de ellos.
 
 #### Diagnóstico consolidado de solo lectura
 
@@ -378,30 +592,6 @@ Get-MailboxStatistics -Identity $shared | Format-List DisplayName,MailboxGuid,It
 & (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action RepairFullAccess
 ~~~
 
-#### Alternativa manual a RepairFullAccess (solo buzón marcado y confirmación; no ejecutar ambas)
-
-~~~powershell
-$box = Get-Mailbox -Identity $shared -ErrorAction Stop
-if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or $box.PrimarySmtpAddress.ToString() -ne $shared -or $box.CustomAttribute15 -ne 'AB650-Lab2-Demo02.1') { throw 'Objeto no validado como buzón de esta demo.' }
-$entries = @(Get-MailboxPermission -Identity $shared -User $delegate -ErrorAction Stop)
-if (@($entries | Where-Object { $_.AccessRights -contains 'FullAccess' -and $_.Deny }).Count) { throw 'Existe una denegación; revisar sin modificar.' }
-if (!($entries | Where-Object { $_.AccessRights -contains 'FullAccess' -and !$_.Deny -and !$_.IsInherited })) { throw 'No hay FullAccess directo que reparar.' }
-if ((Read-Host 'REPARAR para retirar y restaurar SOLO FullAccess de Diego') -cne 'REPARAR') { throw 'Cancelado.' }
-Remove-MailboxPermission -Identity $shared -User $delegate -AccessRights FullAccess -InheritanceType All -Confirm:$false -ErrorAction Stop
-Add-MailboxPermission -Identity $shared -User $delegate -AccessRights FullAccess -InheritanceType All -AutoMapping:$false -ErrorAction Stop
-~~~
-
-#### Comprobar tras la reparación
-
-~~~powershell
-Get-MailboxPermission -Identity $shared -User $delegate | Format-List User,AccessRights,Deny,IsInherited
-Get-RecipientPermission -Identity $shared -Trustee $delegate | Format-List Trustee,AccessRights
-~~~
-
-**Evidencia esperada:** SharedMailbox, HiddenFromAddressListsEnabled=False, OWAEnabled=True, GUID válido, permisos correctos. La prueba funcional requiere abrir el buzón. Si el servicio no ha propagado, registra PENDIENTE.
-
-**Riesgos / errores comunes:** No retires licencias, no borres el objeto, no elimines entradas SELF y no deshabilites MFA. No repitas reasignaciones sucesivas. La experiencia observada no demuestra que la reasignación fuera la única causa. Si la retirada manual funciona y el nuevo Add falla, restaura específicamente FullAccess con la acción FullAccess tras revisar el error. No vuelvas a retirar otros permisos.
-
 [Diagnósticos de Exchange](https://learn.microsoft.com/troubleshoot/exchange/administration/self-help-diagnostics) · [Propagación de cambios en Exchange](https://learn.microsoft.com/troubleshoot/exchange/user-and-shared-mailboxes/delays-provision-mailbox-sync-changes) · [Estado del servicio](https://admin.cloud.microsoft/#/servicehealth)
 
 ## Paso 10. Reiniciar el escenario y dejarlo listo para repetir
@@ -414,12 +604,67 @@ Get-RecipientPermission -Identity $shared -Trustee $delegate | Format-List Trust
 - Cierra Outlook de Diego y Joni. Espera la propagación de la retirada. Comprueba la línea base directamente; si Diego aún abre por acceso indirecto, registra que la prueba negativa no es válida.
 - Pulsa Nueva ejecución para generar otro asunto único y reiniciar las marcas de progreso locales. Vuelve a Línea base → FullAccess → SendAs → Entrega.
 
-### Opción A. Portal
+### Ruta principal: PowerShell — comandos nativos
+#### 1. Reiniciar con Remove-RecipientPermission y Remove-MailboxPermission
+
+Comprueba que las concesiones sean directas y pertenezcan a Diego. Revoca exclusivamente esas dos asignaciones si existen, con una confirmación REINICIAR. No borra recursos ni mensajes.
+
+~~~powershell
+$null = Get-AcceptedDomain -Identity $tenant -ErrorAction Stop
+$box = Get-Mailbox -Identity $shared -ErrorAction Stop
+if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or
+    $box.PrimarySmtpAddress.ToString() -ne $shared -or
+    $box.Alias -ne 'ab650-training-support' -or
+    $box.CustomAttribute15 -ne 'AB650-Lab2-Demo02.1') {
+    throw 'No es el buzon marcado del laboratorio. Revisa el paso 02.'
+}
+$null = Get-Mailbox -Identity $delegate -ErrorAction Stop
+$entries = @(Get-MailboxPermission -Identity $shared -User $delegate -ErrorAction Stop)
+if (@($entries | Where-Object { $_.AccessRights -contains 'FullAccess' -and $_.Deny }).Count) {
+    throw 'Existe una denegacion; revisar sin modificar.'
+}
+$directFull = @($entries | Where-Object {
+    $_.AccessRights -contains 'FullAccess' -and !$_.Deny -and !$_.IsInherited
+})
+$directSend = @(Get-RecipientPermission -Identity $shared -Trustee $delegate -ErrorAction Stop |
+    Where-Object { $_.AccessRights -contains 'SendAs' -and !$_.IsInherited -and
+        ($null -eq $_.AccessControlType -or $_.AccessControlType -eq 'Allow') })
+if ((Read-Host 'REINICIAR para retirar permisos directos de Diego de este buzon') -cne 'REINICIAR') {
+    throw 'Cancelado.'
+}
+if ($directSend.Count) {
+    Remove-RecipientPermission -Identity $shared -Trustee $delegate -AccessRights SendAs -Confirm:$false -ErrorAction Stop
+}
+if ($directFull.Count) {
+    Remove-MailboxPermission -Identity $shared -User $delegate -AccessRights FullAccess -InheritanceType All -Confirm:$false -ErrorAction Stop
+}
+Write-Host 'Revisa el estado; conserva el buzon y los mensajes.'
+~~~
+
+#### 2. Verificar manualmente
+
+Los permisos directos de Diego deben estar ausentes. Comprueba el mismo MailboxGuid, sin exigir un ItemCount fijo.
+
+~~~powershell
+Get-MailboxPermission -Identity $shared -User $delegate
+Get-RecipientPermission -Identity $shared -Trustee $delegate
+Get-MailboxStatistics -Identity $shared | Format-List DisplayName,MailboxGuid,ItemCount
+~~~
+
+
+**Evidencia esperada:** FullAccessDirect=False y SendAsDirect=False. Mismo MailboxGuid, mensajes preservados. Al finalizar propagación, el acceso directo no debería funcionar sin permisos indirectos.
+
+**Riesgos / errores comunes:** Nueva ejecución solo limpia el checklist del navegador y genera un nuevo asunto; no ejecuta Reset en Exchange. Realiza primero el reinicio administrativo.
+
+### Alternativa gráfica: Portal
 1. Exchange admin center → Recipients → Mailboxes → AB650 Training Support → Mailbox delegation.
 2. En Send as retira exclusivamente Diego; guarda. En Read and manage (Full Access) retira exclusivamente Diego; guarda.
 3. Confirma que Diego ya no figura directamente en ambas listas. En su Outlook Web, quita solo el acceso directo de la interfaz si existe; no elimines mensajes o carpetas del buzón.
 
-### Opción B. PowerShell
+### Automatización opcional: script reutilizable
+
+Usa este atajo en lugar de los comandos de escritura anteriores, nunca además de ellos.
+
 #### Reinicio con confirmación REINICIAR
 
 ~~~powershell
@@ -431,18 +676,6 @@ Get-RecipientPermission -Identity $shared -Trustee $delegate | Format-List Trust
 ~~~powershell
 & (Join-Path $demoRoot 'scripts\Invoke-SharedMailboxDemo.ps1') -Tenant $tenant -Action Status
 ~~~
-
-#### Verificar manualmente
-
-~~~powershell
-Get-MailboxPermission -Identity $shared -User $delegate
-Get-RecipientPermission -Identity $shared -Trustee $delegate
-Get-MailboxStatistics -Identity $shared | Format-List DisplayName,MailboxGuid,ItemCount
-~~~
-
-**Evidencia esperada:** FullAccessDirect=False y SendAsDirect=False. Mismo MailboxGuid, mensajes preservados. Al finalizar propagación, el acceso directo no debería funcionar sin permisos indirectos.
-
-**Riesgos / errores comunes:** Nueva ejecución solo limpia el checklist del navegador y genera un nuevo asunto; no ejecuta Reset en Exchange. Realiza primero el reinicio administrativo.
 
 [Administrar delegaciones](https://learn.microsoft.com/exchange/recipients-in-exchange-online/manage-permissions-for-recipients)
 
