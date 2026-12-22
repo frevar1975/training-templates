@@ -43,7 +43,7 @@ Plantilla maestra.
 
 ## Interfaz de presentación (estilo SC-500)
 
-El índice central usa tarjetas por laboratorio, filtros y búsqueda. Define el tenant una vez; el dominio se propaga por la URL a cada demo. El visor permite presentar sin salir del índice, abrir una pestaña independiente o recorrer las demos anterior/siguiente. Usa **Marcar presentada** para el seguimiento docente local; no implica que una operación haya sido validada en el tenant.
+El índice central usa tarjetas por laboratorio, filtros y búsqueda. Define el tenant una vez; el dominio se propaga por la URL a cada demo. El visor único mantiene las 20 demos juntas: desde **Abrir demo** puedes elegir cualquiera en el menú lateral, recorrer anterior/siguiente, marcar presentada y volver al índice. No abras los archivos HTML de cada demo por separado; `index.html` es el único punto de entrada. Puedes abrir directamente una demo *dentro del índice* con un fragmento como `index.html#demo=02.01`. Usa **Marcar presentada** para el seguimiento docente local; no implica que una operación haya sido validada en el tenant.
 
 En cada demo, **Guía de ejecución** muestra su progreso y navegación por pasos. Selecciona **Paso a paso** para reducir el scroll o **Todos los pasos** para revisar el guion completo. Los formularios, comandos, guías gráficas y comprobaciones originales se conservan. El seguimiento se guarda en el navegador cuando el almacenamiento local está disponible. No se ejecuta ningún comando desde la página.
 

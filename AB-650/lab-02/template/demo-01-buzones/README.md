@@ -17,6 +17,8 @@ La asignación administrativa no equivale a acceso efectivo; el acceso requiere 
 
 ## Cómo utilizar esta guía
 
+Abre el `index.html` principal del curso y selecciona **Lab 2 → Demo 02.01 — Buzones compartidos y delegación**. El menú lateral mantiene disponibles las otras 19 demos; esta guía es parte del índice único, no una presentación separada.
+
 - **Alternativa gráfica: portal.** Los pasos de Microsoft 365 admin center, Exchange admin center y Outlook Web bastan para realizar y repetir el ejercicio sin scripts. Algunas propiedades técnicas (GUID, ItemCount) se ven con PowerShell si deseas evidencia adicional.
 - **Ruta principal: PowerShell.** Usa Windows PowerShell 5.1 x64 y una consola limpia exclusivamente para Exchange Online. Las pruebas finales de acceso, envío y recepción se hacen como los usuarios en Outlook Web, no como administrador.
 - En la página HTML los comandos nativos de Exchange aparecen siempre visibles, con explicación de parámetros, y el botón Copiar incluye las variables de esta ejecución. Al final de cada paso abre **Alternativa gráfica** para ver la misma operación en el portal. **Automatización opcional** muestra los atajos del script auxiliar para repetir la demo. Ejecuta solo una alternativa de escritura.
