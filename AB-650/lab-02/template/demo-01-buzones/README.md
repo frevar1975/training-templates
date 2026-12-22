@@ -164,31 +164,42 @@ $mbx = Get-Mailbox -Identity $shared
 $mbx | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,HiddenFromAddressListsEnabled,CustomAttribute15
 ~~~
 
-#### 4. Registrar explícitamente un buzón de una ejecución anterior (solo si falta la marca)
+#### 4. Comprobar o registrar la marca del buzón (reutilizable)
 
-No crea ni elimina nada; coloca la marca de protección después de revisar objeto y delegaciones. Omite este bloque si ya tiene la marca o no pertenece al laboratorio.
+Si CustomAttribute15 ya es AB650-Lab2-Demo02.1, muestra [OK] y no modifica nada. Solo solicita REGISTRAR si la marca está vacía y el objeto coincide con el buzón de la demo. Si existe otra marca, detiene la operación para proteger el recurso.
 
 ~~~powershell
 $null = Get-AcceptedDomain -Identity $tenant -ErrorAction Stop
 $box = Get-Mailbox -Identity $shared -ErrorAction Stop
+$mark = 'AB650-Lab2-Demo02.1'
 if ($box.RecipientTypeDetails -ne 'SharedMailbox' -or
     $box.PrimarySmtpAddress.ToString() -ne $shared -or
-    $box.Alias -ne 'ab650-training-support' -or
-    $box.DisplayName -ne 'AB650 Training Support' -or
-    $box.CustomAttribute15) { throw 'Objeto no elegible; no registrar.' }
-$box | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,CustomAttribute15
-Get-MailboxPermission -Identity $shared | Format-Table User,AccessRights,Deny,IsInherited
-Get-RecipientPermission -Identity $shared | Format-Table Trustee,AccessRights
-if ((Read-Host 'REGISTRAR solo si confirmas que es el buzon dedicado de esta demo') -cne 'REGISTRAR') {
-    throw 'Cancelado.'
+    $box.Alias -ne 'ab650-training-support') {
+    throw 'El objeto no coincide con el buzon compartido de la demo.'
 }
-Set-Mailbox -Identity $shared -CustomAttribute15 'AB650-Lab2-Demo02.1' -ErrorAction Stop
+if ($box.CustomAttribute15 -eq $mark) {
+    Write-Host '[OK] Buzon ya registrado. No se realizan cambios.' -ForegroundColor Green
+} elseif ($box.CustomAttribute15) {
+    throw 'El buzon tiene otra marca. No se modifica.'
+} elseif ($box.DisplayName -ne 'AB650 Training Support') {
+    throw 'El nombre no coincide con el buzon de la demo. No se registra.'
+} else {
+    $box | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,CustomAttribute15
+    Get-MailboxPermission -Identity $shared | Format-Table User,AccessRights,Deny,IsInherited
+    Get-RecipientPermission -Identity $shared | Format-Table Trustee,AccessRights
+    if ((Read-Host 'REGISTRAR solo si confirmas que es el buzon dedicado de esta demo') -cne 'REGISTRAR') {
+        throw 'Cancelado.'
+    }
+    Set-Mailbox -Identity $shared -CustomAttribute15 $mark -ErrorAction Stop
+    Write-Host '[OK] Marca asignada. Verifica las propiedades del buzon.' -ForegroundColor Green
+}
+Get-Mailbox -Identity $shared | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,CustomAttribute15
 ~~~
 
 
 **Evidencia esperada:** SharedMailbox, SMTP exacto, visible y bloqueado para inicio de sesión directo. El script exige marca AB650-Lab2-Demo02.1; una ruta enteramente gráfica no necesita esa marca.
 
-**Riesgos / errores comunes:** Si el buzón existe sin marca y es el que creaste para esta demo, usa el bloque de registro explícito del paso. Nunca adoptes un buzón operativo. También puedes usar el script RegisterPortal; elige solo una alternativa.
+**Riesgos / errores comunes:** Una marca AB650-Lab2-Demo02.1 existente es el resultado esperado, no un error. Si la marca está vacía y el buzón es el dedicado a esta demo, registra tras revisar propiedad y permisos. Nunca sobrescribas otra marca ni adoptes un buzón operativo. También puedes usar RegisterPortal como alternativa.
 
 ### Alternativa gráfica: Portal
 1. Exchange admin center → Recipients → Mailboxes → Add a shared mailbox.
