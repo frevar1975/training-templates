@@ -10,7 +10,33 @@ Desde la raíz AB-650 de esta edición, también puedes ejecutar el archivo dire
 .\Test-DemoRequisitos.ps1 -Demo '02.01'
 ~~~
 
-El identificador usa dos dígitos para el lab y dos para la demo. Para DNS en modo simulación usa `-Demo '01.02' -Simulacion`. Si aparece un error, revisa el módulo o comando señalado. La autenticación y los permisos del tenant se comprueban al conectar en la demo.
+El identificador se normaliza: por ejemplo, 02.1, 2-1 y 02.01 son equivalentes. Sin argumentos se muestra un menu con los nombres de las demos, **Todos** y **Salir**. No se solicita conectar al tenant.
+
+~~~powershell
+# Mostrar el menu
+.\Test-DemoRequisitos.ps1
+
+# Listar sin validar ni instalar
+.\Test-DemoRequisitos.ps1 -Listar
+
+# Comprobar una demo: acepta 03.1
+.\Test-DemoRequisitos.ps1 -Demo 03.1
+
+# Instalar solo los modulos faltantes o sin version compatible, y revalidar
+.\Test-DemoRequisitos.ps1 -Demo 03.1 -Instalar
+
+# Validacion global previa al curso
+.\Test-DemoRequisitos.ps1 -Demo Todos
+
+# Preparar las dependencias de todos los demos (requiere autorizacion)
+.\Test-DemoRequisitos.ps1 -Demo Todos -Instalar
+~~~
+
+**Diagnostico:** OK = modulo importado y comandos disponibles; FALTANTE = no visible en esta consola; VERSION = no hay una version compatible; IMPORTACION = existe una version compatible pero no carga o falta un comando; VALIDACION = fallo o timeout del proceso aislado. Los mensajes incluyen la accion recomendada y el resumen final. Las versiones de Graph se mantienen fijadas en 2.41.2 para los scripts de estas demos.
+
+El modo predeterminado es de solo lectura. -Instalar instala desde PSGallery para CurrentUser, sin alterar el tenant ni la politica de ejecucion; no reinstala modulos que cumplen la comprobacion. Si el problema es una importacion rota o PowerShellGet, lo informa en lugar de forzar una reparacion global. Si la instalacion falla, revisa el mensaje y repite la validacion en una consola nueva. El codigo de salida es 0 si todo esta validado, 1 si hay requisitos pendientes, 2 si la entrada o el host no son compatibles; -Listar y salir devuelven 0. Ejecuta el archivo directamente, no mediante dot-sourcing.
+
+Para DNS en modo simulacion usa -Demo 01.02 -Simulacion. La autenticacion, licencias y permisos del tenant se comprueban al conectar en cada demo.
 
 Plantilla maestra.
 
