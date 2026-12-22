@@ -88,7 +88,7 @@ Clona o actualiza el repositorio, abre esta carpeta en PowerShell y ejecuta:
 Start-Process .\index.html
 ```
 
-En el panel, introduce el dominio de Microsoft 365 y selecciona **Aplicar tenant**. El valor se traslada a los comandos de todos los demos mediante la navegación local; cuando el navegador lo admite, se conserva en su almacenamiento local. No ingreses contraseñas ni publiques dominios reales en el repositorio.
+En el índice único, introduce el prefijo o dominio real `.onmicrosoft.com` y selecciona **Aplicar a las 20 demos**. El tenant se propaga a cada demo, cuyo campo queda de solo lectura; no necesitas volver a escribirlo. Usa **Cambiar tenant** en la barra del visor para modificar el valor global. El dominio se conserva localmente en el navegador y en el fragmento de navegación de esta página; no publiques la URL con un dominio real. Cambiar el tenant del índice no cambia las conexiones PowerShell existentes: desconecta y autentícate nuevamente en el entorno autorizado. Los alias y otras opciones locales siguen siendo configurables.
 
 El índice central permite seleccionar los demos disponibles y abrirlos dentro del mismo panel. No requiere servidor local; para ejecutar comandos de Microsoft Graph o Exchange Online necesitas conectividad y un entorno autorizado de práctica.
 

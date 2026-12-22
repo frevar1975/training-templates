@@ -208,4 +208,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 <script>
 (function(){const b=document.getElementById('ab650-visual-toggle');if(!b)return;b.addEventListener('click',()=>{const opening=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('details.ab650-visual-guide').forEach(d=>d.open=opening);b.setAttribute('aria-expanded',String(opening));b.textContent=opening?'Ocultar todas las rutas gráficas':'Mostrar todas las rutas gráficas'});})();
 </script>
-<script src="../../../lab-interface.js"></script></body></html>
+<script src="../../../lab-interface.js"></script><script>
+/* Tenant único del índice AB-650: no sustituye ni ejecuta comandos. */
+(function(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(params.get('course')!=='1')return;
+ const domain=(params.get('tenant')||'').trim().toLowerCase();
+ if(!/^[a-z0-9][a-z0-9-]{0,62}\.onmicrosoft\.com$/i.test(domain)||/^(tu-tenant|yourtenant|your-tenant|tenant|tenant-example|dominio-de-lab)\./i.test(domain))return;
+ const input=document.getElementById('demoTenant')||document.getElementById('tenant');
+ if(!input)return;
+ if(input.value.trim().toLowerCase()!==domain){
+   input.value=domain;
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   const form=document.getElementById('tenantForm');
+   if(form)form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+   else if(document.getElementById('apply')&&document.getElementById('configStatus'))document.getElementById('apply').click();
+ }
+ input.readOnly=true;input.setAttribute('aria-readonly','true');
+ input.title='Heredado del índice AB-650. Usa Cambiar tenant en la barra del curso.';
+ const label=document.querySelector('label[for="'+input.id+'"]');
+ if(label)label.textContent='Tenant del curso (automático)';
+ const form=document.getElementById('tenantForm');
+ if(form){const b=form.querySelector('button[type="submit"]');if(b&&b.textContent.trim()==='Aplicar')b.textContent='Aplicar opciones locales';}
+ const apply=document.getElementById('apply');
+ if(apply&&apply.textContent.trim()==='Aplicar configuración')apply.textContent='Aplicar opciones locales';
+})();
+</script></body></html>
