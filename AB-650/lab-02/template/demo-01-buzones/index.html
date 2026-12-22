@@ -27,7 +27,9 @@ function fill(s){for(const [k,v] of Object.entries(vals()))s=s.replaceAll('{{'+k
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 function q(s){return "'"+s.replace(/'/g,"''")+"'"}
 function codeFor(obj,includeVariables=true){
- const v=vals(),pre=['$tenant = '+q(cfg.tenant||'DOMINIO-DE-LAB.onmicrosoft.com'),'$shared = '+q(v.shared),'$delegate = '+q(v.delegate),'$recipient = '+q(v.recipient),'$runId = '+q(cfg.runId),'$subject = '+q(v.subject)];
+ const v=vals();
+ const tenantLine=validTenant(cfg.tenant)?'$tenant = '+q(cfg.tenant):"$tenant = (Read-Host 'Dominio real del tenant autorizado (.onmicrosoft.com)').Trim()\nif ($tenant -notmatch '^[A-Za-z0-9][A-Za-z0-9-]*\\.onmicrosoft\\.com$' -or $tenant -match '^(tu-tenant|yourtenant|tenant|DOMINIO-DE-LAB)\\.') { throw 'Dominio no valido.' }";
+ const pre=[tenantLine,'$shared = "ab650-training-support@$tenant"','$delegate = "DiegoS@$tenant"','$recipient = "JoniS@$tenant"','$runId = '+q(cfg.runId),'$subject = '+q(v.subject)];
  if(obj.folder){
   const target=cfg.folder?('$demoRoot = '+q(cfg.folder)):"if (!$demoRoot -or !(Test-Path -LiteralPath (Join-Path $demoRoot 'scripts\\Invoke-SharedMailboxDemo.ps1') -PathType Leaf)) { $demoRoot = (Read-Host 'Ruta COMPLETA de la demo 02.01 (contiene index.html)').Trim().Trim('\"') }";
   pre.push(target,"if (!(Test-Path -LiteralPath (Join-Path $demoRoot 'scripts\\Invoke-SharedMailboxDemo.ps1') -PathType Leaf)) { throw 'Carpeta de demo incorrecta. Actualiza el repositorio y revisa la ruta.' }");
@@ -36,9 +38,53 @@ function codeFor(obj,includeVariables=true){
  cmd=cmd.replaceAll('{{validator}}',validatorRelative).replaceAll('{{adminLine}}',cfg.admin?'$admin = '+q(cfg.admin):"$admin = (Read-Host 'UPN del administrador autorizado').Trim()");
  return includeVariables?pre.join('\n')+'\n\n'+cmd:(obj.folder?pre.slice(6).join('\n')+'\n\n'+cmd:cmd);
 }
+
+/* Portapapeles AB-650: conserva el bloque completo en archivos locales y visores. */
+function ab650LegacyCopy(value){
+ const active=document.activeElement,host=document.querySelector('dialog[open]')||document.body;
+ const input=document.createElement('textarea');input.value=String(value);input.readOnly=true;input.tabIndex=-1;
+ input.style.cssText='position:fixed;top:0;left:0;width:2px;height:2px;opacity:0.01;pointer-events:none;font-size:16px;';
+ host.append(input);
+ let ok=false;
+ try{input.focus({preventScroll:true});input.select();input.setSelectionRange(0,input.value.length);ok=document.execCommand('copy')===true}catch{}finally{input.remove();try{active?.focus({preventScroll:true})}catch{}}
+ return ok;
+}
+async function ab650WriteClipboard(value){
+ // La copia sincrónica mantiene el gesto del clic si se ejecuta desde file: o un iframe.
+ const localOrEmbedded=location.protocol==='file:'||window.parent!==window;
+ if(localOrEmbedded&&ab650LegacyCopy(value))return true;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(String(value));return true}}catch{}
+ return ab650LegacyCopy(value);
+}
+function ab650ManualClipboard(value,trigger){
+ const prior=document.getElementById('ab650-clipboard-dialog');if(prior)prior.remove();
+ const dialog=document.createElement('dialog');dialog.id='ab650-clipboard-dialog';dialog.setAttribute('aria-label','Copiar bloque completo');
+ dialog.style.cssText='box-sizing:border-box;width:min(840px,94vw);max-width:94vw;max-height:90vh;padding:18px;border:1px solid #5b829f;border-radius:12px;background:#10263d;color:#edf7ff;box-shadow:0 14px 55px #0009;font:14px/1.45 system-ui,sans-serif;';
+ const heading=document.createElement('h3');heading.textContent='Copiar bloque completo';heading.style.cssText='margin:0 0 8px;color:#edf7ff';
+ const note=document.createElement('p');note.setAttribute('role','status');note.textContent='El navegador bloqueó la copia automática. El bloque completo está seleccionado: presiona Ctrl+C o usa Reintentar.';
+ note.style.cssText='margin:0 0 10px;color:#d5e9ff';
+ const area=document.createElement('textarea');area.value=String(value);area.readOnly=true;area.spellcheck=false;area.setAttribute('aria-label','Comandos completos para copiar');area.rows=12;
+ area.style.cssText='display:block;box-sizing:border-box;width:100%;height:min(45vh,360px);min-height:120px;padding:12px;resize:vertical;background:#071525;color:#eef8ff;border:1px solid #7796ad;border-radius:7px;font:13px/1.5 Consolas,monospace;';
+ const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+ function button(label){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#1c527d;border:1px solid #7194b1;border-radius:7px;color:white;padding:8px 12px;cursor:pointer;font:600 13px system-ui;';return b}
+ const retry=button('Reintentar copia'),select=button('Seleccionar todo'),close=button('Cerrar');
+ function selectAll(){area.focus();area.select();area.setSelectionRange(0,area.value.length)}
+ function cleanup(){dialog.remove();try{trigger?.focus({preventScroll:true})}catch{}}
+ retry.addEventListener('click',async()=>{if(await ab650WriteClipboard(area.value)){note.textContent='Copiado correctamente. Pega el bloque en PowerShell.';retry.textContent='Copiado'}else{note.textContent='Copia automática bloqueada. Presiona Ctrl+C con el bloque seleccionado.';selectAll()}});
+ select.addEventListener('click',selectAll);close.addEventListener('click',cleanup);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();cleanup()});
+ actions.append(retry,select,close);dialog.append(heading,note,area,actions);document.body.append(dialog);
+ try{dialog.showModal()}catch{dialog.setAttribute('open','');dialog.style.cssText+='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:99999;'}
+ selectAll();
+}
+function ab650Runnable(s){return '. {\n'+s.trim()+'\n}';}
 async function copy(s,btn,pre){
- try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(s);else{const t=el('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0;';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy')};const old=btn.textContent;btn.textContent='Copiado';$('copyStatus').textContent='Copiado. Revisa el comando antes de ejecutarlo.';setTimeout(()=>btn.textContent=old,1300)}
- catch{if(pre){pre.focus();const r=document.createRange();r.selectNodeContents(pre);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)}$('copyStatus').textContent='Copia manualmente el texto seleccionado con Ctrl+C.'}
+ if(await ab650WriteClipboard(s)){
+   const old=btn.textContent;btn.textContent='Copiado';$('copyStatus').textContent='Copiado. Revisa el comando antes de ejecutarlo.';setTimeout(()=>btn.textContent=old,1300);
+ }else{
+   $('copyStatus').textContent='Copia automática bloqueada. Usa Ctrl+C en el cuadro con el bloque completo.';
+   ab650ManualClipboard(s,btn);
+ }
 }
 function drawDiagram(nodes){const d=el('div','diagram');nodes.forEach((n,i)=>{if(i)d.append(el('div','arr','→'));const box=el('div','node'),icon=el('div','icon',['●','⇄','✓'][i%3]);icon.setAttribute('aria-hidden','true');box.append(icon,el('strong','',n[0]),el('span','',n[1]));d.append(box)});return d}
 function list(items,ordered){const node=el(ordered?'ol':'ul');items.forEach(x=>node.append(el('li','',fill(x))));return node}
@@ -61,15 +107,15 @@ function render(scroll){
  route.append(el('p','source-note','Esta es la ruta principal. El código visible usa variables; Copiar prepara también los valores del tenant y el identificador de esta ejecución. Ejecuta una sola alternativa de escritura.'));
  function commandBlock(c,index,optional){
   const box=el('div','codebox'),bar=el('div','codehead'),pre=el('pre','',codeFor(c,false)),btn=el('button','button copy-command','Copiar bloque');
-  btn.type='button';btn.disabled=!validTenant(cfg.tenant);btn.onclick=()=>copy(codeFor(c,true),btn,pre);pre.tabIndex=0;
+  btn.type='button';btn.disabled=false;btn.onclick=()=>copy(ab650Runnable(codeFor(c,true)),btn,pre);pre.tabIndex=0;
   bar.append(el('strong','',(optional?'':String(index+1).padStart(2,'0')+' · ')+c.title),btn);box.append(bar);
   if(c.explain)box.append(el('p','cmd-explain',c.explain));
   if(c.focus)box.append(el('div','cmd-focus',c.focus));
   box.append(pre);return box;
  }
- if(cfg.active===0){const vbox=el('div','codebox'),bar=el('div','codehead'),pre=el('pre','',codeFor({code:''},true).trim()),btn=el('button','button copy-command','Copiar variables');btn.type='button';btn.disabled=!validTenant(cfg.tenant);btn.onclick=()=>copy(pre.textContent,btn,pre);bar.append(el('strong','','Variables de la ejecución · inicializar una vez'),btn);vbox.append(bar,el('p','cmd-explain','Define el tenant, buzón, delegado, receptor y asunto. Si copias un bloque con su botón, las variables ya se incluyen.'),pre);route.append(vbox);}
+ if(cfg.active===0){const vbox=el('div','codebox'),bar=el('div','codehead'),pre=el('pre','',codeFor({code:''},true).trim()),btn=el('button','button copy-command','Copiar variables');btn.type='button';btn.disabled=false;btn.onclick=()=>copy(ab650Runnable(pre.textContent),btn,pre);bar.append(el('strong','','Variables de la ejecución · inicializar una vez'),btn);vbox.append(bar,el('p','cmd-explain','Define el tenant, buzón, delegado, receptor y asunto. Si copias un bloque con su botón, las variables ya se incluyen.'),pre);route.append(vbox);}
  for(const [i,c] of s.commands.entries())route.append(commandBlock(c,i,false));
- if(!validTenant(cfg.tenant))route.append(el('p','notice','Introduce y aplica tu dominio real para habilitar Copiar. Los comandos permanecen visibles.'));
+ if(!validTenant(cfg.tenant))route.append(el('p','notice','Puedes copiar sin aplicar un tenant aquí: PowerShell te solicitará el dominio autorizado. Si lo aplicas en el índice, los comandos se personalizan automáticamente.'));
  host.append(route);
  const result=el('div','evidence');result.append(el('strong','','Evidencia esperada'),document.createTextNode(fill(s.expected)));
  const note=el('div','notice');note.append(el('strong','','Precaución / errores comunes'),document.createTextNode(fill(s.warning)));
@@ -96,8 +142,8 @@ $('next').onclick=()=>{if(cfg.active<steps.length-1){cfg.active++;render(true)}}
 $('showPortal').onclick=()=>{const d=document.querySelector('.portal-route');if(d){d.open=true;d.scrollIntoView({block:'start'});}};
 function model(){const f=$('modelFull').checked,s=$('modelSend').checked;$('modelRead').textContent=f?'Permitido':'No permitido';$('modelRead').className=f?'yes':'no';$('modelAs').textContent=s?'Permitido':'No permitido';$('modelAs').className=s?'yes':'no'}
 $('modelFull').onchange=$('modelSend').onchange=model;model();
-$('configStatus').textContent=validTenant(cfg.tenant)?'Tenant aplicado: '+cfg.tenant:'Introduce tu dominio real para copiar comandos personalizados.';
-if(window.parent!==window)addEventListener('keydown',e=>{if(e.key==='Escape')window.parent.postMessage('ab650-close-viewer','*')});
+$('configStatus').textContent=validTenant(cfg.tenant)?'Tenant aplicado: '+cfg.tenant:'Aplica un dominio para personalizar los comandos o cópialos y PowerShell solicitará el tenant.';
+if(window.parent!==window)addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))window.parent.postMessage('ab650-close-viewer','*')});
 render(false);
 })();
 

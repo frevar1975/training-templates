@@ -135,10 +135,54 @@ function base(includeModules){
 }
 function block(s){return '. {\n'+s+'\n}';}
 function setup(){return block(base(true)+(root?'\nStart-Process .\\index.html':''));}
+
+/* Portapapeles AB-650: conserva el bloque completo en archivos locales y visores. */
+function ab650LegacyCopy(value){
+ const active=document.activeElement,host=document.querySelector('dialog[open]')||document.body;
+ const input=document.createElement('textarea');input.value=String(value);input.readOnly=true;input.tabIndex=-1;
+ input.style.cssText='position:fixed;top:0;left:0;width:2px;height:2px;opacity:0.01;pointer-events:none;font-size:16px;';
+ host.append(input);
+ let ok=false;
+ try{input.focus({preventScroll:true});input.select();input.setSelectionRange(0,input.value.length);ok=document.execCommand('copy')===true}catch{}finally{input.remove();try{active?.focus({preventScroll:true})}catch{}}
+ return ok;
+}
+async function ab650WriteClipboard(value){
+ // La copia sincrónica mantiene el gesto del clic si se ejecuta desde file: o un iframe.
+ const localOrEmbedded=location.protocol==='file:'||window.parent!==window;
+ if(localOrEmbedded&&ab650LegacyCopy(value))return true;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(String(value));return true}}catch{}
+ return ab650LegacyCopy(value);
+}
+function ab650ManualClipboard(value,trigger){
+ const prior=document.getElementById('ab650-clipboard-dialog');if(prior)prior.remove();
+ const dialog=document.createElement('dialog');dialog.id='ab650-clipboard-dialog';dialog.setAttribute('aria-label','Copiar bloque completo');
+ dialog.style.cssText='box-sizing:border-box;width:min(840px,94vw);max-width:94vw;max-height:90vh;padding:18px;border:1px solid #5b829f;border-radius:12px;background:#10263d;color:#edf7ff;box-shadow:0 14px 55px #0009;font:14px/1.45 system-ui,sans-serif;';
+ const heading=document.createElement('h3');heading.textContent='Copiar bloque completo';heading.style.cssText='margin:0 0 8px;color:#edf7ff';
+ const note=document.createElement('p');note.setAttribute('role','status');note.textContent='El navegador bloqueó la copia automática. El bloque completo está seleccionado: presiona Ctrl+C o usa Reintentar.';
+ note.style.cssText='margin:0 0 10px;color:#d5e9ff';
+ const area=document.createElement('textarea');area.value=String(value);area.readOnly=true;area.spellcheck=false;area.setAttribute('aria-label','Comandos completos para copiar');area.rows=12;
+ area.style.cssText='display:block;box-sizing:border-box;width:100%;height:min(45vh,360px);min-height:120px;padding:12px;resize:vertical;background:#071525;color:#eef8ff;border:1px solid #7796ad;border-radius:7px;font:13px/1.5 Consolas,monospace;';
+ const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+ function button(label){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#1c527d;border:1px solid #7194b1;border-radius:7px;color:white;padding:8px 12px;cursor:pointer;font:600 13px system-ui;';return b}
+ const retry=button('Reintentar copia'),select=button('Seleccionar todo'),close=button('Cerrar');
+ function selectAll(){area.focus();area.select();area.setSelectionRange(0,area.value.length)}
+ function cleanup(){dialog.remove();try{trigger?.focus({preventScroll:true})}catch{}}
+ retry.addEventListener('click',async()=>{if(await ab650WriteClipboard(area.value)){note.textContent='Copiado correctamente. Pega el bloque en PowerShell.';retry.textContent='Copiado'}else{note.textContent='Copia automática bloqueada. Presiona Ctrl+C con el bloque seleccionado.';selectAll()}});
+ select.addEventListener('click',selectAll);close.addEventListener('click',cleanup);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();cleanup()});
+ actions.append(retry,select,close);dialog.append(heading,note,area,actions);document.body.append(dialog);
+ try{dialog.showModal()}catch{dialog.setAttribute('open','');dialog.style.cssText+='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:99999;'}
+ selectAll();
+}
 async function copy(value,button){
  preview.textContent=value;
- try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{const a=document.createElement('textarea');a.value=value;a.style.cssText='position:fixed;opacity:0;';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}finally{a.remove()}if(!ok)throw Error('copy');}result.textContent='Copiado. Pega el bloque completo en PowerShell y comprueba la salida.';const old=button.textContent;button.textContent='Copiado';setTimeout(()=>button.textContent=old,1500);}
- catch{preview.hidden=false;result.textContent='El navegador no permite copiar. Selecciona el bloque completo mostrado abajo y copia con Ctrl+C.';preview.scrollIntoView({block:'nearest'});}
+ if(await ab650WriteClipboard(value)){
+   result.textContent='Copiado. Pega el bloque completo en PowerShell y comprueba la salida.';
+   const old=button.textContent;button.textContent='Copiado';setTimeout(()=>button.textContent=old,1500);
+ }else{
+   preview.hidden=false;result.textContent='Copia automática bloqueada. Usa el cuadro con el bloque completo seleccionado.';
+   ab650ManualClipboard(value,button);
+ }
 }
 by('ab650-setup').addEventListener('click',()=>{try{copy(setup(),by('ab650-setup'))}catch(e){result.textContent=e.message}});
 by('ab650-show').addEventListener('click',()=>{try{preview.textContent=setup();preview.hidden=!preview.hidden;}catch(e){result.textContent=e.message}});
