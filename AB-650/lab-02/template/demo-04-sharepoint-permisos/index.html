@@ -14,7 +14,7 @@
 .ab650-visual-nav{margin:12px 0 18px;padding:13px 15px;border:1px solid #b0c9e3;border-left:4px solid #245eb6;border-radius:10px;background:#f1f6fc;color:#142d49;font-family:system-ui,sans-serif}.ab650-visual-nav strong{color:#183e6c}.ab650-visual-nav p{color:#253e59;font-size:.9rem;line-height:1.5;margin:5px 0 10px}.ab650-visual-nav button{cursor:pointer;background:#245eb6;color:white;border:0;border-radius:7px;padding:8px 10px;font-size:.83rem;font-weight:650}
 @media(max-width:650px){.ab650-visual-columns{grid-template-columns:1fr}.ab650-visual-guide summary{padding:10px}.ab650-visual-body{padding:10px}}@media print{.ab650-visual-nav button,.ab650-visual-links a{display:none}.ab650-visual-guide{break-inside:avoid}.ab650-visual-body{display:block!important}}
 </style>
-</head><body><header><small>AB-650 · Lab 2 · Demo 02.4</small><h1>SharePoint y permisos excesivos</h1><p>Diagnostica, corrige y repite el escenario sin afectar otros sitios.</p></header>
+<link rel="stylesheet" href="../../../lab-interface.css"></head><body><header><small>AB-650 · Lab 2 · Demo 02.4</small><h1>SharePoint y permisos excesivos</h1><p>Diagnostica, corrige y repite el escenario sin afectar otros sitios.</p></header>
 <section aria-label="Requisitos de PowerShell" style="max-width:72rem;margin:1rem auto;padding:1rem"><h2>Antes de empezar</h2><p><a href="../../../Test-DemoRequisitos.ps1" download="Test-DemoRequisitos.ps1">Descargar Test-DemoRequisitos.ps1</a></p><p>Guarda el archivo en Descargas y ejecútalo en Windows PowerShell 5.1 de 64 bits antes de conectar al tenant.</p><pre><code>&amp; (Join-Path $env:USERPROFILE 'Downloads\Test-DemoRequisitos.ps1') -Demo '02.04'</code></pre></section>
 <main>
 <section><h2>Tenant del laboratorio</h2><form id="tenantForm" class="config"><div><label for="tenant">Dominio .onmicrosoft.com</label><input type="text" id="tenant" value="tu-tenant.onmicrosoft.com" autocomplete="off" spellcheck="false"></div><div><label for="admin">Alias del administrador</label><input type="text" id="admin" value="admin" autocomplete="off" spellcheck="false"></div><button type="submit">Aplicar</button></form><p class="muted" id="status" role="status">Solo modifica los comandos; no ejecuta cambios ni almacena credenciales.</p></section>
@@ -108,4 +108,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 <script>
 (function(){const b=document.getElementById('ab650-visual-toggle');if(!b)return;b.addEventListener('click',()=>{const opening=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('details.ab650-visual-guide').forEach(d=>d.open=opening);b.setAttribute('aria-expanded',String(opening));b.textContent=opening?'Ocultar todas las rutas gráficas':'Mostrar todas las rutas gráficas'});})();
 </script>
-</body></html>
+<script src="../../../lab-interface.js"></script></body></html>
