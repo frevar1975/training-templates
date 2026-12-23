@@ -54,7 +54,7 @@ $titles = @{
 }
 function Show-DemoMenu {
     Write-Host ''
-    Write-Host 'AB-650 | Validacion de requisitos locales v2.0' -ForegroundColor Cyan
+    Write-Host 'AB-650 | Validacion de requisitos locales v2.0.1' -ForegroundColor Cyan
     foreach ($key in ($demos.Keys | Sort-Object)) {
         Write-Host ('  {0}  {1}' -f $key, $titles[$key])
     }
@@ -99,6 +99,70 @@ if ($PSVersionTable.PSEdition -ne 'Desktop' -or -not [Environment]::Is64BitProce
     exit 2
 }
 Write-Host "[OK] Windows PowerShell $($PSVersionTable.PSVersion) x64" -ForegroundColor Green
+
+# Keep the worker processes on Windows PowerShell 5.1 module paths.
+# Only known PowerShell 7 locations are excluded; custom paths are retained.
+function Get-DesktopModulePath {
+    $documents = [Environment]::GetFolderPath('MyDocuments')
+    $coreUserPaths = @()
+    foreach ($folder in @($documents, (Join-Path $HOME 'Documents'))) {
+        if ($folder) {
+            $coreUserPaths += (Join-Path $folder 'PowerShell\Modules').TrimEnd('\')
+        }
+    }
+    $coreInstallPatterns = @()
+    foreach ($folder in @($env:ProgramFiles, ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')))) {
+        if ($folder) {
+            $root = Join-Path $folder 'PowerShell'
+            $coreInstallPatterns += ('^' + [regex]::Escape($root) + '(?:\\[^\\]+)?\\Modules(?:\\|$)')
+        }
+    }
+    $kept = @()
+    $excluded = @()
+    foreach ($entry in ($env:PSModulePath -split ';')) {
+        $path = $entry.Trim().Trim('"').TrimEnd('\')
+        if (-not $path) { continue }
+        $isCore = (($coreUserPaths -contains $path) -or
+            ($path -match '\\WindowsApps\\Microsoft\.PowerShell(?:Preview)?_[^\\]+\\Modules(?:\\|$)'))
+        foreach ($pattern in $coreInstallPatterns) {
+            if ($path -match $pattern) { $isCore = $true; break }
+        }
+        if ($isCore) { $excluded += $path }
+        elseif ($kept -notcontains $path) { $kept += $path }
+    }
+    $defaults = @()
+    if ($documents) { $defaults += (Join-Path $documents 'WindowsPowerShell\Modules') }
+    if ($env:ProgramFiles) { $defaults += (Join-Path $env:ProgramFiles 'WindowsPowerShell\Modules') }
+    $defaults += (Join-Path $PSHOME 'Modules')
+    foreach ($path in $defaults) {
+        if (($kept -notcontains $path) -and (Test-Path -LiteralPath $path -PathType Container)) {
+            $kept += $path
+        }
+    }
+    [pscustomobject]@{
+        Value = $kept -join ';'
+        Excluded = @($excluded | Select-Object -Unique)
+    }
+}
+$desktopModulePath = Get-DesktopModulePath
+if ($desktopModulePath.Excluded.Count) {
+    Write-Host '[RUTAS] Se aislaron rutas de PowerShell 7 para los procesos de validacion.' -ForegroundColor Yellow
+    foreach ($path in $desktopModulePath.Excluded) { Write-Host "  Excluida solo del proceso de laboratorio: $path" }
+    Write-Host '  Las rutas personalizadas de Windows PowerShell se conservan.'
+}
+function Start-DesktopValidationJob {
+    param([scriptblock]$ScriptBlock, [object[]]$ArgumentList)
+    $originalPath = $env:PSModulePath
+    try {
+        # The new worker inherits these paths before any module autoloading.
+        $env:PSModulePath = $desktopModulePath.Value
+        Start-Job -ArgumentList ($ArgumentList + @($desktopModulePath.Value)) -ScriptBlock $ScriptBlock
+    } finally {
+        # Do not change the calling console or persistent Windows settings.
+        $env:PSModulePath = $originalPath
+    }
+}
+
 if ($Demo -eq 'Todos') {
     $required = @($demos.Values | ForEach-Object { $_ } | Sort-Object -Unique)
 } else {
@@ -163,8 +227,9 @@ function Get-ServiceResults {
     param([hashtable]$Service, [hashtable]$Checks)
     $job = $null
     try {
-        $job = Start-Job -ArgumentList $Service, $Checks -ScriptBlock {
-            param($service, $checks)
+        $job = Start-DesktopValidationJob -ArgumentList @($Service, $Checks) -ScriptBlock {
+            param($service, $checks, [string]$cleanModulePath)
+            $env:PSModulePath = $cleanModulePath
             $ErrorActionPreference = 'Stop'
             foreach ($name in $service.Names) {
                 $installed = @(Get-Module -ListAvailable -Name $name | Sort-Object Version -Descending)
@@ -239,8 +304,9 @@ function Install-MissingModule {
     $exactInstall = $Service.Exact -or $Name -ne $spo
     try {
         Write-Host "[INSTALANDO] $Name ($($Service.Minimum)) para CurrentUser..." -ForegroundColor Cyan
-        $job = Start-Job -ArgumentList $Name, $Service.Minimum, $exactInstall -ScriptBlock {
-            param($name,$minimum,$exact)
+        $job = Start-DesktopValidationJob -ArgumentList @($Name, $Service.Minimum, $exactInstall) -ScriptBlock {
+            param($name,$minimum,$exact,[string]$cleanModulePath)
+            $env:PSModulePath = $cleanModulePath
             $ErrorActionPreference = 'Stop'
             try {
                 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -292,7 +358,7 @@ function Install-MissingModule {
     }
 }
 Write-Host ''
-Write-Host "AB-650 v2.0 | Validando: $Demo" -ForegroundColor Cyan
+Write-Host "AB-650 v2.0.1 | Validando: $Demo" -ForegroundColor Cyan
 $allResults = @()
 foreach ($service in $services) {
     $results = @(Get-ServiceResults -Service $service -Checks $checks)
